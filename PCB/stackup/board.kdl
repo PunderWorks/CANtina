@@ -393,12 +393,12 @@ design cantina {
     place resistor R_ADC_BCK value="33Ω" intent=series
     place resistor R_ADC_LRCK value="33Ω" intent=series
     place resistor R_ADC_DOUT value="33Ω" intent=series
-    circuit U_ADC.BCK R_ADC_BCK U_MCU.IO15
-    circuit U_ADC.LRCK R_ADC_LRCK U_MCU.IO16
-    circuit U_ADC.DOUT R_ADC_DOUT U_MCU.IO17
-    set U_MCU.IO15 net.name "ADC_BCK"
-    set U_MCU.IO16 net.name "ADC_LRCK"
-    set U_MCU.IO17 net.name "ADC_DOUT"
+    circuit U_ADC.BCK R_ADC_BCK U_MCU.IO16
+    circuit U_ADC.LRCK R_ADC_LRCK U_MCU.IO17
+    circuit U_ADC.DOUT R_ADC_DOUT U_MCU.IO15
+    set U_MCU.IO16 net.name "ADC_BCK"
+    set U_MCU.IO17 net.name "ADC_LRCK"
+    set U_MCU.IO15 net.name "ADC_DOUT"
     circuit U_MCU.IO8 U_ADC.SDA name="ADC_SDA"
     circuit U_MCU.IO9 U_ADC.SCL name="ADC_SCL"
     place pull-up R_SDA node=U_MCU.IO8 rail=U_3V3.out value="4.7kΩ"
@@ -425,9 +425,9 @@ design cantina {
     place resistor R_DAC_BCK value="33Ω" intent=series
     place resistor R_DAC_LRCK value="33Ω" intent=series
     place resistor R_DAC_DIN value="33Ω" intent=series
-    circuit U_MCU.IO12 R_DAC_BCK U_DAC.BCK
-    circuit U_MCU.IO13 R_DAC_LRCK U_DAC.LRCK
-    circuit U_MCU.IO14 R_DAC_DIN U_DAC.DIN
+    circuit U_MCU.IO14 R_DAC_BCK U_DAC.BCK
+    circuit U_MCU.IO12 R_DAC_LRCK U_DAC.LRCK
+    circuit U_MCU.IO13 R_DAC_DIN U_DAC.DIN
     set U_DAC.BCK net.name "DAC_BCK"
     set U_DAC.LRCK net.name "DAC_LRCK"
     set U_DAC.DIN net.name "DAC_DIN"
@@ -570,12 +570,12 @@ design cantina {
     place resistor R_BT_BCK value="33Ω" intent=series
     place resistor R_BT_LRCK value="33Ω" intent=series
     place resistor R_BT_DT value="33Ω" intent=series
-    circuit U_MCU.IO4 R_BT_BCK U_BT.SCLK1
-    circuit U_MCU.IO5 R_BT_LRCK U_BT.RFS1
-    circuit U_BT.DT1 R_BT_DT U_MCU.IO6
+    circuit U_MCU.IO5 R_BT_BCK U_BT.SCLK1
+    circuit U_MCU.IO6 R_BT_LRCK U_BT.RFS1
+    circuit U_BT.DT1 R_BT_DT U_MCU.IO4
     set U_BT.SCLK1 net.name "BT_BCK"
     set U_BT.RFS1 net.name "BT_LRCK"
-    set U_MCU.IO6 net.name "BT_DOUT"
+    set U_MCU.IO4 net.name "BT_DOUT"
     nc U_BT.SYS_PWR U_BT.VDD_IO note="module's internal supplies: do not connect (Table 2-2)"
     nc U_BT.DR1 U_BT.MCLK1 note="no audio is sent to the module, and it needs no master clock"
     nc U_BT.AOHPR U_BT.AOHPM U_BT.AOHPL U_BT.MICN2 U_BT.MICP2 U_BT.AIR U_BT.AIL U_BT.MICN1 U_BT.MICP1 \
@@ -590,8 +590,8 @@ design cantina {
     // internal pull-up), so the board never disturbs a live bus.
     place tcan334g U_CAN footprint="Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" digikey="296-49940-1-ND" lcsc=C189939 vcc=U_3V3.out
     nc U_CAN.STB U_CAN.SHDN note="internal pull-downs hold normal mode (TCAN334 Table 4-1)"
-    circuit U_MCU.IO47 U_CAN.TXD name="CAN_TX"
-    circuit U_CAN.RXD U_MCU.IO48 name="CAN_RX"
+    circuit U_MCU.IO48 U_CAN.TXD name="CAN_TX"
+    circuit U_CAN.RXD U_MCU.IO47 name="CAN_RX"
     place jst-xh-3 J_CAN1 hand=#true note="CAN in: 1 CAN_GND, 2 CANL, 3 CANH"
     place jst-xh-3 J_CAN2 hand=#true note="CAN out (daisy chain): 1 CAN_GND, 2 CANL, 3 CANH"
     circuit U_CAN.CANH J_CAN1.3 J_CAN2.3 name="CANH"
@@ -656,11 +656,11 @@ design cantina {
     place test-point TP_MCLK value="MCLK"
     circuit TP_MCLK.1 U_MCU.IO11
     place test-point TP_ADC_BCK value="ADC_BCK"
-    circuit TP_ADC_BCK.1 U_MCU.IO15
+    circuit TP_ADC_BCK.1 U_MCU.IO16
     place test-point TP_ADC_LRCK value="ADC_LRCK"
-    circuit TP_ADC_LRCK.1 U_MCU.IO16
+    circuit TP_ADC_LRCK.1 U_MCU.IO17
     place test-point TP_ADC_DOUT value="ADC_DOUT"
-    circuit TP_ADC_DOUT.1 U_MCU.IO17
+    circuit TP_ADC_DOUT.1 U_MCU.IO15
     place test-point TP_DAC_BCK value="DAC_BCK"
     circuit TP_DAC_BCK.1 U_DAC.BCK
     place test-point TP_BT_ADAP value="BT_ADAP"

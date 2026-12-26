@@ -191,15 +191,18 @@ plug in a moving droid, so check the jack's grip and mounting strength.
 Signal, ground, power, signal, 1.6 mm, ENIG: Amidala V2's layer stack and design rules for PCBWay. The
 solid ground plane matters for the audio and is required under the BM83.
 
-### Placement: audio left to right, 80 x 70 mm (2026-12-26)
+### Placement: audio left to right, 90 x 80 mm (2026-12-26)
+
+The first placement, 80 x 70 mm, was too tight to route.
 
 - **Left edge:** both input jacks, with their filters and the ADC behind them. IN1 is the upper jack.
 - **Right edge:** the output jack, with the line driver and DAC behind it.
 - **Bottom edge:** USB-C, CAN, CAN, UART, 5 V. The regulators are above the 5 V connector.
-- **Top edge:** the BM83, antenna flush with the edge. Microchip's keep-out (45 x 10 mm, all layers) is part
-  of the footprint, and nothing is in it. Outside the board, keep metal 15 mm away from the antenna.
+- **Top edge:** the BM83, with its antenna hanging 10 mm off the board, as Microchip recommends
+  (DS70005402H, Figure 7-5). The board is 90 x 90 mm overall. The mount must protect the overhang and keep
+  metal 15 mm away from it.
 - **Under the BM83:** solid ground on layer 2, and no traces on the top layer (DS70005402H, 7.2).
-- All parts are on the top. The mounting holes are M3, 4 mm in from each edge (72 x 62 mm apart).
+- All parts are on the top. The mounting holes are M3, 4 mm in from each edge (82 x 72 mm apart).
 
 ### License: MIT (2026-12-25)
 
@@ -252,14 +255,14 @@ chip when it isn't run from a battery (DS70005402H, 6.2): TLV803S.
 |---|---|---|
 | ADC: I2C SDA, SCL, interrupt | 8, 9, 44 | |
 | 24.576 MHz clock in | 11 | |
-| ADC: bit clock, frame clock, data in | 15, 16, 17 | S3 is slave |
-| DAC: bit clock, frame clock, data out | 12, 13, 14 | S3 is master |
+| ADC: bit clock, frame clock, data in | 16, 17, 15 | S3 is slave |
+| DAC: bit clock, frame clock, data out | 14, 12, 13 | S3 is master |
 | DAC mute, line driver mute | 38, 21 | Pull-downs: silent until firmware starts |
-| BM83: bit clock, frame clock, data in | 4, 5, 6 | Separate from the DAC's, see below |
+| BM83: bit clock, frame clock, data in | 5, 6, 4 | Separate from the DAC's, see below |
 | BM83: UART out, UART in | 7, 10 | |
 | BM83: reset, power button | 1, 2 | |
 | BM83: boot mode (P3_4), supply enable | 42, 41 | Enable has a pull-down: off at power-up |
-| CAN TX, RX | 47, 48 | |
+| CAN TX, RX | 48, 47 | |
 | UART TX, RX | 39, 40 | |
 | USB | 19, 20 | Fixed |
 | Status LED | 18 | Pulses high for about 60 µs at power-up, harmless on an LED |
