@@ -5,7 +5,7 @@ from it and never wired by hand. Manufacturer datasheets go in `datasheets/`, wi
 `datasheets/manifest.json`.
 
 Status (2026-12-26): the circuit is designed, and its input, output and Bluetooth supply are simulated.
-The KiCad board has every part and net, but nothing is placed yet. The first board is the prototype, and
+Every part is placed on the KiCad board, and nothing is routed yet. The first board is the prototype, and
 firmware starts once it exists.
 
 ## Requirements
@@ -191,6 +191,16 @@ plug in a moving droid, so check the jack's grip and mounting strength.
 Signal, ground, power, signal, 1.6 mm, ENIG: Amidala V2's layer stack and design rules for PCBWay. The
 solid ground plane matters for the audio and is required under the BM83.
 
+### Placement: audio left to right, 80 x 70 mm (2026-12-26)
+
+- **Left edge:** both input jacks, with their filters and the ADC behind them. IN1 is the upper jack.
+- **Right edge:** the output jack, with the line driver and DAC behind it.
+- **Bottom edge:** USB-C, CAN, CAN, UART, 5 V. The regulators are above the 5 V connector.
+- **Top edge:** the BM83, antenna flush with the edge. Microchip's keep-out (45 x 10 mm, all layers) is part
+  of the footprint, and nothing is in it. Outside the board, keep metal 15 mm away from the antenna.
+- **Under the BM83:** solid ground on layer 2, and no traces on the top layer (DS70005402H, 7.2).
+- All parts are on the top. The mounting holes are M3, 4 mm in from each edge (72 x 62 mm apart).
+
 ### License: MIT (2026-12-25)
 
 The same as PunderCAN, CapabilitiesAPI and WirelessCAN.
@@ -236,17 +246,17 @@ and the audio chips put about 45 µF there. The AP2112K does the same job on Ami
 The BM83 accepts 3.2-4.2 V, so it still runs on weak USB. Microchip recommends a 2.93 V open-drain reset
 chip when it isn't run from a battery (DS70005402H, 6.2): TLV803S.
 
-### ESP32-S3 pins (2026-12-25, draft until the layout)
+### ESP32-S3 pins (2026-12-26, draft until routed)
 
 | Use | GPIO | Note |
 |---|---|---|
 | ADC: I2C SDA, SCL, interrupt | 8, 9, 44 | |
 | 24.576 MHz clock in | 11 | |
-| ADC: bit clock, frame clock, data in | 12, 13, 14 | S3 is slave |
-| DAC: bit clock, frame clock, data out | 15, 16, 17 | S3 is master |
+| ADC: bit clock, frame clock, data in | 15, 16, 17 | S3 is slave |
+| DAC: bit clock, frame clock, data out | 12, 13, 14 | S3 is master |
 | DAC mute, line driver mute | 38, 21 | Pull-downs: silent until firmware starts |
-| BM83: bit clock, frame clock, data in | 4, 5, 10 | Separate from the DAC's, see below |
-| BM83: UART out, UART in | 7, 6 | |
+| BM83: bit clock, frame clock, data in | 4, 5, 6 | Separate from the DAC's, see below |
+| BM83: UART out, UART in | 7, 10 | |
 | BM83: reset, power button | 1, 2 | |
 | BM83: boot mode (P3_4), supply enable | 42, 41 | Enable has a pull-down: off at power-up |
 | CAN TX, RX | 47, 48 | |
