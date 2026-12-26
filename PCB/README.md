@@ -76,7 +76,11 @@ Rejected:
 - **Control:** UART from the S3.
 - **Power:** its supply pin (BAT_IN) takes 3.2-4.2 V, 3.8 V typical, so it needs its own regulator from
   the 5 V input, switched on and off by the S3. When it is off, the S3 must not drive any of its pins.
-- **Certified** as a module by the FCC and others.
+- **Certified** as a module: FCC `2ADHKBM83SM1`, IC `20266-BM83SM1`, CE, Japan, Korea, Taiwan, Brazil
+  and Argentina, plus Bluetooth QDID 134083 (Class 1) or 134099 (Class 2)
+  ([DS70005402H](https://onlinedocs.microchip.com/oxy/GUID-414904F5-364E-4377-B959-9226AD29D6A9-en-US-8/GUID-F0102862-F208-4A05-9884-4B5B0FEC7C1B.html),
+  Appendix A). They cover the BM83SM1 hardware, and Microchip's change notice CAAN-28MQYD939 lists the
+  `-00TB` as that same module, although the datasheet's ordering table leaves it out.
 - **Supply (2026-12-25):** 4,679 at Mouser and 505 at DigiKey, $12.20; none at LCSC or JLCPCB. Order the
   `-00TB`: `-00AB` had one unit across all four, and `-00TA` is marked not recommended for new designs
   at Mouser.
@@ -85,14 +89,23 @@ Rejected:
 image once. The S3 then loads it into each new board over UART (AN3118, "MCU DFU"), so builders never
 need the tools.
 
+**Conditions of the FCC approval** (DS70005402H, 12.1):
+
+- Follow the datasheet's antenna placement and keep-out rules, and use only the module's own antenna.
+- If the module's label is hidden in the finished product, the outside needs "Contains FCC ID:
+  2ADHKBM83SM1".
+- It must not operate together with another transmitter in the same product, except under the FCC's
+  multi-transmitter procedures. The ESP32-S3 module has its own radio, so its Wi-Fi and Bluetooth LE
+  stay off for this reason too.
+- The approval covers only the module's transmitter. The board still has to meet the ordinary
+  emissions rules (Part 15 Subpart B).
+
 Alternative: **Feasycom FSC-BT1026C.** It is set up with plain UART commands and needs no tool, but
 DigiKey had none ($12.36), the other three don't list it, and its conversion from 44.1 kHz and FCC
 coverage aren't confirmed.
 
 Check before layout:
 
-- [ ] That the certifications cover the `-00TB`: the datasheet's table lists only `-00AA`, `-00AB` and
-      `-00TA`
 - [ ] Whether the `-00TB` ships with firmware. Sources conflict, so plan for the S3 to load all of it.
 - [ ] Whether Microchip's license lets us distribute its firmware inside ours
 - [ ] The update commands the S3 has to send (AN3118 shows only Microchip's PC tool)

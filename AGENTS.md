@@ -9,8 +9,9 @@ module receives Bluetooth audio.
 - It only mixes. It doesn't store or trigger sounds.
 - Amidala's web UI is the only user interface. Don't build one here.
 - It must mix from power-up with nothing on CAN or UART.
-- Keep Wi-Fi off, and the Bluetooth module unpowered until commanded: droid controllers use XBee on
-  2.4 GHz.
+- Never turn on the ESP32-S3's Wi-Fi or Bluetooth LE, and keep the BM83 unpowered until commanded: droid
+  controllers use XBee on 2.4 GHz, and the BM83's FCC approval doesn't cover operating alongside
+  another transmitter.
 
 Requirements and the decisions behind them are recorded in [PCB/README.md](PCB/README.md). Read it
 before changing the hardware, and add to it rather than re-deciding something already settled there.
