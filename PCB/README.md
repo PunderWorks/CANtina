@@ -91,13 +91,29 @@ for a host processor over UART
 It can send or receive Bluetooth audio, and **starts up set to send**. By UART command the S3 can:
 
 - switch it to receive: `Change_APP_Mode`, `0x44 0x03` (AN3118, 3.5 and 3.7);
-- turn on AAC, which the module remembers: `BTM_Parameter_Setting`, `0x07 0x01` (DS50002896A, 5.6.7).
+- turn AAC on or off, which the module remembers: `BTM_Parameter_Setting`, `0x07 0x01` (DS50002896A, 5.6.7).
 
-**Settings still to solve.** I2S client mode and conversion to 48 kHz are set with Microchip's Windows
-Config Tool. The published host guide (DS50002896A, 2019) has no UART command for them, and the factory
-settings aren't documented. If the factory settings don't suit, make a settings image once and have the
-S3 load it into each new board over UART (AN3118, "MCU DFU"), so builders never need the tool. The
-factory firmware itself may not need replacing.
+**The factory settings need changing.** Microchip's IS2083 Turnkey package 1.3.1 (the "AT v1.0.1" folder)
+has the host-mode settings image that goes with this firmware. Decoded with the header files from the
+Config Tool in the same folder, it says:
+
+| Setting | Factory value | We need |
+|---|---|---|
+| Audio output | External codec on I2S1 | The same |
+| Received codecs | SBC and AAC | The same |
+| 44.1 to 48 kHz conversion ("Audio SRC") | **Off** | On: module `03`, key `1B`, `2E` becomes `2F` |
+| I2S clock | Not decoded; probably master | Client ("Slave mode" in the tool) |
+
+The image stores only what differs from the tool's defaults, so the first three rows are defaults. That a
+new `-00TB` holds exactly this image is an assumption: the release notes give only the firmware version
+and Host Mode.
+
+**The S3 can load new settings itself.** No UART command in the v2.10 command set changes these
+settings directly, but `DFU` (`0x49`, section 5.2.66) can replace the settings image alone and leave the
+firmware as it is. Microchip's v2.10 command table marks it as supported on the AT firmware. The image
+is about 335 bytes, and the document gives the image layout and the CRC code. The module must be in
+standby, and it restarts afterwards. So builders never need Microchip's
+Windows tools, and we don't need to ship Microchip's firmware.
 
 **Conditions of the FCC approval** (DS70005402H, 12.1):
 
@@ -116,10 +132,11 @@ coverage aren't confirmed.
 
 Check before layout:
 
-- [ ] The `-00TB`'s factory I2S settings: client or host, sample rate, and whether conversion to 48 kHz is on
-- [ ] Whether the newer UART command set (v2.10, in Microchip's AT software package) can change them
-- [ ] If not, the commands for loading a settings image (AN3118 shows only Microchip's PC tool), and
-      whether we may distribute that image, or any Microchip firmware it needs, inside ours
+- [ ] Which byte selects I2S client mode. The headers name the field but not its position, so export the
+      settings from Microchip's tool twice, as "Master mode" and "Slave mode", and compare them
+- [ ] A real `-00TB` accepts a settings-only `DFU` and keeps the result after a power cycle
+- [ ] Whether we may distribute the settings image inside our firmware. The Turnkey headers and sample
+      code are licensed only for use on Microchip parts, so don't copy them into this repo
 
 ### CAN: PunderCAN, with settings through CapabilitiesAPI (2026-12-25)
 
@@ -169,8 +186,8 @@ With a shared ground, every audio cable closes a loop. Compare these on the prot
 - [ ] The ADC's TDM output and the shared Bluetooth/DAC port, with the S3 following the ADC's clock
 - [ ] BM83 on the board's clock for hours, from 44.1 and 48 kHz sources, with no clicks
 - [ ] An iPhone picks AAC
-- [ ] The S3 switches the BM83 to receive and turns on AAC after every power-up
-- [ ] If a settings image is needed, the S3 loads it and recovers from an interrupted load
+- [ ] The S3 switches the BM83 to receive after every power-up, and AAC is on
+- [ ] The S3 loads the BM83's settings image and recovers from an interrupted load
 - [ ] Hum with every ground shared, for each isolation option
 - [ ] Bass response and distortion at 2 Vrms, if transformers are used
 - [ ] End-to-end latency (no target set yet)
