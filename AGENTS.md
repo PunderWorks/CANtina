@@ -19,9 +19,10 @@ Anything marked open there has not been decided: ask rather than assume.
 
 ## Repository layout
 
-- `PCB/` — hardware. `PCB/stackup/` will hold the Stackup design, `PCB/datasheets/` the manufacturer
+- `PCB/` — hardware. `PCB/stackup/` holds the Stackup design, `PCB/datasheets/` the manufacturer
   datasheets (fetched with the `pcb-design` skill's `datasheet.py`), and the KiCad project
-  (`CANtina.*`) will live beside them. Only the README exists so far.
+  (`CANtina.*`) will live beside them once layout starts. `PCB/libraries/` holds the project's own footprints.
+- `scripts/spice/` — circuit simulations. Rerun them after changing a value they copy from `board.kdl`.
 - `ci/` — the Cargo-locked Stackup CLI (`ci/stackup/`), the PCB sync check (`check_pcb_sync.py`) and
   the KiCad installer for GitHub runners (`install_kicad.sh`). No workflow uses them yet: add
   `.github/workflows/ci.yml` with the first Stackup design and KiCad board, modeled on

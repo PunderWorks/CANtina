@@ -1,11 +1,11 @@
 # CANtina hardware
 
-The electrical design will be Stackup KDL in `stackup/`, with the KiCad project (`CANtina.*`) laid out
-from it. Manufacturer datasheets go in `datasheets/`, with their source URLs in
+The electrical design is Stackup KDL in [stackup/](stackup/). The KiCad project (`CANtina.*`) will be laid
+out from it. Manufacturer datasheets go in `datasheets/`, with their source URLs in
 `datasheets/manifest.json`.
 
-Status (2026-12-25): parts, power, clocks and a draft pin table chosen. Nothing has been drawn,
-simulated or prototyped. The first board is the prototype, and firmware starts once it exists.
+Status (2026-12-26): the circuit is designed, and its input, output and Bluetooth supply are simulated.
+Nothing has been laid out or built. The first board is the prototype, and firmware starts once it exists.
 
 ## Requirements
 
@@ -194,18 +194,33 @@ connectors are also 3-pin JST-XH, so label them clearly.
 ### Ground loops: differential inputs and a ground-sensing output (2026-12-25)
 
 No transformers on the board. If hum remains on the prototype, try an inline isolator on the cable before
-adding any. The output stage is planned as a DRV632: differential inputs, 2 Vrms from 3.3 V, already on
-Vocalizer CAN.
+adding any.
 
-### Power (2026-12-25, calculated, not yet simulated)
+- **Inputs:** each channel goes to the ADC as a pair, the signal and the jack's own sleeve. The sleeve
+  reaches our ground through **1 kΩ** and 10 nF. The first plan was 10 Ω, which the simulation showed to
+  be nearly useless with Amidala V2: V2 has 10 Ω in its own output ground, so the noise would split
+  between the two and only 6 dB would be rejected.
+- **Sleeve leg 1.2 kΩ, signal leg 1 kΩ:** halfway between a source with no output resistance and Amidala
+  V2's 470 Ω, so both get at least 31 dB.
+- **Output:** a DRV632 as a difference amplifier. It adds the output jack's ground to our signal, so the
+  amplifier hears the signal alone. Its sleeve reaches our ground through 100 Ω and 100 nF.
+- **DC blocking capacitors** on the DRV632 inputs. The PCM5102A has no DC offset to block, but TI calls
+  them required (SLOS681C, 9.3.5).
+- **Firmware notes:** a 2 Vrms source fills half of the ADC's differential range, so set its gain to
+  +6 dB. The output stage inverts both channels.
+
+### Power (2026-12-26)
 
 VSYS is the higher of the 5 V input and USB, less one SS14 (0.55 V at most).
 
 | Rail | Part | Output | Worst-case headroom, 4.75 V input | On USB at 4.4 V |
 |---|---|---|---|---|
-| +3V3 | TLV1117LV33 | 3.3 V | 0.85 V, needs 0.455 V typical at 1 A | 0.50 V |
-| +3V3_A | LP5907-3.3 | 3.3 V, 250 mA | 0.85 V, needs 0.25 V at most | 0.50 V |
+| +3V3 | TLV1117LV33 | 3.3 V | 0.85 V, needs 0.25 V at most at 0.35 A | 0.50 V |
+| +3V3_A | AP2112K-3.3 | 3.3 V, about 95 mA of 600 mA | 0.85 V, needs 0.2 V at most at 300 mA | 0.50 V |
 | +3V7_BT | TLV75801P, 47 kΩ / 8.2 kΩ | 3.59-3.82 V | 0.38 V, needs 0.13 V at most at 500 mA | 0.03 V: it follows the input down to about 3.7 V |
+
++3V3_A was going to be an LP5907, which is quieter. But it is specified for at most 10 µF on its output,
+and the audio chips put about 45 µF there. The AP2112K does the same job on Amidala V2.
 
 The BM83 accepts 3.2-4.2 V, so it still runs on weak USB. Microchip recommends a 2.93 V open-drain reset
 chip when it isn't run from a battery (DS70005402H, 6.2): TLV803S.
@@ -242,13 +257,55 @@ chip when it isn't run from a battery (DS70005402H, 6.2): TLV803S.
 |---|---|---|---|---|
 | PCM1865DBTR | 8,002 | 1,856 | 518 | 518 |
 | TLV320ADC5140IRTWR (fallback) | 4,021 | 0 | 636 | 636 |
-| PCM5102APWR | 2,446 | 0 | 0 | 0 |
+| PCM5102APWR | 1,951 (2026-12-26) | 0 | 0 | 2 |
 | DRV632PWR | 95 | 3,922 | 1,160 | 1,163 |
 | ASFL1-24.576MHZ-EC-T oscillator | 3,698 | 4,210 | 59 | 72 |
-| LP5907MFX-3.3/NOPB | 103,929 | 205,808 | 33,440 | 34,490 |
+| AP2112K-3.3TRG1 | 196,369 | 164,785 | not checked | 50,532 |
+| NUP2105LT1G (jack ESD) | 2,213 | not listed | 181,050 | 181,835 |
 | TLV75801PDBVR | 0 | 95,525 | 67,130 | 67,975 |
 | TLV1117LV33DCYR | 29,264 | 101,502 | 88,975 | 89,154 |
 | TLV803SDBZR | 12,214 | 20,219 | 18,990 | 18,990 |
+
+Order by the full part number and the LCSC number in the BOM. LCSC and JLCPCB also list clones of the
+AP2112K, TLV1117LV33, USBLC6-2SC6 and NUP2105L under the same part numbers.
+
+**The PCM5102A is the supply risk.** Mouser's stock fell from 2,446 to 1,951 in a day, and only 1,113 of the
+same chip in tubes (PCM5102APW) were at Mouser and DigiKey. Buy the prototype's early.
+
+The purchasing BOM is [production/bom/CANtina-bom.csv](production/bom/CANtina-bom.csv), exported with
+`stackup bom PCB/stackup/board.kdl --locked -o PCB/production/bom/CANtina-bom.csv`. That command exits 1
+because the 16 test pads and 4 mounting holes have no part number. They are bare copper and holes, not
+parts to buy. Every other line has one.
+
+## Voltages that matter
+
+| Node | Value | Limit | Source |
+|---|---|---|---|
+| ADC pin, 2.1 Vrms source plus 0.3 V of ground noise | -1.33 to 4.62 V | -1.7 to 5.0 V | Simulated; PCM1865 7.1 |
+| DRV632 output at DAC full scale | ±2.84 V, ±2.94 V with 0.1 V of ground noise | -3.0 / +3.1 V | Simulated; DRV632 7.5 |
+| BM83 supply | 3.59-3.82 V | 3.2-4.2 V, 4.3 V absolute maximum | 0.55 V reference, 1 % resistors |
+| Bluetooth enable, S3 in reset | 0 V through 10 kΩ | off below 0.3 V | TLV758P 5.5 |
+| Mutes, S3 in reset | 0 V through 10 kΩ | DAC low below 0.99 V, DRV632 below 1.32 V | Datasheets |
+| UART "5 V" level | 4.2-5.25 V | | VSYS, after the input diode |
+
+## Simulations (2026-12-26)
+
+From [scripts/spice/](../scripts/spice/), worst case over part tolerances. All checks pass. The DRV632, the
+regulators and the diode are generic models built from datasheet limits.
+
+| Check | Result |
+|---|---|
+| Input, 20 Hz to 20 kHz | Within 0.12 dB |
+| Input ground-noise rejection, source with no output resistance | 34 dB at 60 Hz and 1 kHz, 31 dB at 10 kHz |
+| Input ground-noise rejection, Amidala V2 | 36 dB at 60 Hz and 1 kHz, 33 dB at 10 kHz (6 dB with the first plan) |
+| Output, 20 Hz to 20 kHz | Within 0.1 dB, gain -0.43 dB |
+| Output ground-noise rejection | 38 dB at 60 Hz, 52 dB at 1 kHz, 36 dB at 10 kHz |
+| VSYS while Bluetooth switches on, 4.75 V input | 3.79 V at the lowest, with an unrealistically instant start (4.12 V with the typical 0.5 ms); +3V3 needs 3.59 V |
+| Bluetooth supply fall time after switch-off | 0.94 ms or more with up to 50 mA of load; Microchip asks for more than 0.64 ms |
+
+**Not covered:** pulling the 5 V plug while Bluetooth is streaming. The supply can then fall faster than
+Microchip's 0.64 ms, which is there to protect a flash write. The reset chip holds the module in reset
+below 2.93 V. Firmware should send the module's power-off command before switching its supply off.
 
 ## Ground-loop options compared
 
@@ -256,12 +313,27 @@ With a shared ground, every audio cable closes a loop. The options behind the de
 
 | Where | Option | For | Against |
 |---|---|---|---|
-| Inputs | Differential: the ADC senses each jack's ground | Almost free | Rejection is limited by the source's output resistance. Amidala V2's 470 Ω into the ADC's 10 kΩ pins gives an estimated 27 dB, against the ADC's own 56 dB typical. |
+| Inputs | Differential: the ADC senses each jack's ground | Almost free | Rejection is limited by the source's output resistance. Simulated at 31-36 dB, against the ADC's own 56 dB typical. |
 | Inputs | Transformers (e.g. Triad TY-250P) | Real isolation | Four at $6.50 each, about 18 x 23 mm apiece. The datasheet gives no distortion figure. |
-| Output | Ground-sensing driver | Cheap, small | Not designed yet |
+| Output | Ground-sensing driver | Cheap, small. Simulated at 36 dB or more | Depends on 1 % resistors |
 | Output | Transformers | Real isolation | Two, about $13; same size and distortion concerns |
 
 ## What the prototype must answer
+
+Bring the board up in this order, on a current-limited 5 V supply:
+
+- [ ] Unpowered: no shorts from VSYS, +3V3, +3V3_A or +3V7_BT to ground
+- [ ] Reversed input: no current
+- [ ] First power, 200 mA limit: +3V3 and +3V3_A at 3.25-3.35 V, +3V7_BT at 0 V. Note the idle current
+- [ ] 24.576 MHz on the MCLK pad, clean edges
+- [ ] USB: the S3 enumerates and takes firmware
+- [ ] Mutes stay low, with no pop on the output, through power-up, reset and power-down
+- [ ] Bluetooth on: +3V7_BT at 3.59-3.82 V, and its reset released 120-280 ms later. Scope VSYS for the dip
+- [ ] Bluetooth off: +3V7_BT takes more than 0.64 ms to fall, and stays near 0 V with the S3 running
+- [ ] Input noise rejection with Amidala V2 and with an HCR vocalizer, against the simulated 31-36 dB
+- [ ] 5 V pulled during Bluetooth playback, 50 times: the module still starts and remembers its phones
+
+Then the questions behind the design:
 
 - [ ] Both wired inputs, Bluetooth, mixing and CAN together with no dropouts
 - [ ] The ADC's TDM output at 12.288 MHz: clean edges, and no slipped or swapped channels over hours
