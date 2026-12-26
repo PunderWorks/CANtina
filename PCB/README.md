@@ -4,8 +4,8 @@ The electrical design will be Stackup KDL in `stackup/`, with the KiCad project 
 from it. Manufacturer datasheets go in `datasheets/`, with their source URLs in
 `datasheets/manifest.json`.
 
-Status (2026-12-25): requirements and main decisions recorded. Nothing has been prototyped, simulated
-or drawn.
+Status (2026-12-25): parts, power, clocks and a draft pin table chosen. Nothing has been drawn,
+simulated or prototyped. The first board is the prototype, and firmware starts once it exists.
 
 ## Requirements
 
@@ -18,12 +18,14 @@ or drawn.
 | Grounding | Assume the sources, the amplifier and this board all share the droid's ground. Ground-loop noise must be handled on the inputs and the output. |
 | Activity | Know when audio is playing on each source, and report start, stop and level. |
 | CAN | The PunderWorks CAN bus: DroneCAN through PunderCAN, classic CAN at 1 Mbit/s, never CAN FD. |
-| UART | The same control as CAN. Connector and logic levels: open. |
+| UART | The same control as CAN, on a 3-pin JST-XH (1 GND, 2 RX in, 3 TX out) with a 3.3 V / 5 V jumper. |
 | Power | Regulated 5 V in on a WAGO lever terminal, through a reverse-polarity diode, as on the other boards. |
 | Firmware updates | Over CAN, from Amidala. |
 | 2.4 GHz | As little noise as possible: droid controllers use XBee on the same band. Wi-Fi stays off. |
 | Cost and assembly | Sold at cost through PCBWay. Prefer common parts that several distributors stock. |
-| Programming, size, mounting | Open. |
+| Programming | USB-C to the S3's own USB, which can also power the board on the bench. |
+| Size and mounting | As small as the layout comfortably allows, never over 100 x 100 mm. M3 holes. |
+| Assembly | PCBWay fits everything except the through-hole connectors. |
 
 ## Default behavior
 
@@ -154,11 +156,24 @@ needed, each as a PR in its own repo:
 - **PCM5102A:** the 2.1 Vrms DAC already on Amidala V2. Only Mouser had stock (2,446), so recheck
   before ordering.
 
-### Clocking: the ADC is the audio clock master, at 48 kHz (2026-12-25, to be proven on the prototype)
+### Clocking: one 24.576 MHz oscillator, two bit clocks, 48 kHz (2026-12-25, to be proven on the prototype)
 
-The PCM1865 makes the I2S clocks from its own crystal, and the ESP32-S3, BM83 and DAC follow it.
-Bluetooth audio is timed by the phone and is usually 44.1 kHz, so the BM83 has to convert it and absorb
-the drift between the two clocks.
+This replaces the first plan, where every chip shared the ADC's clocks. That can't work: the PCM1865's
+4-channel TDM is fixed at 256 bit clocks per sample (SLAS831D, 9.3.16.4), and the PCM5102A takes 64 at
+most.
+
+- **Oscillator:** 24.576 MHz (512 x 48 kHz), 3.3 V CMOS, into the ADC's SCKI pin and one S3 pin.
+- **ADC to S3 (I2S port 0):** the ADC is master at 256 fs, 12.288 MHz. The S3 follows.
+- **S3 to the DAC and BM83 (I2S port 1):** the S3 is master at 64 fs, 3.072 MHz, running from the
+  oscillator (`I2S_CLK_SRC_EXTERNAL`, supported for the S3 in ESP-IDF 5.5.1) instead of its own PLL.
+
+Both bit clocks come from the same oscillator, so they can't drift apart and nothing needs resampling
+here. The BM83 still converts the phone's audio, which has its own clock.
+
+The PCM1865's master timing table (7.12) lists a 150 ns minimum bit clock period, against 81 ns here,
+but gives 64 fs as typical. Its TDM text allows 25 MHz even with 1.8 V I/O, so we take the table to be for
+the 64 fs formats. Check the waveform on the prototype. Fallback ADC: TLV320ADC5140, whose datasheet is
+specified at 256 fs TDM.
 
 ### Connectors: 3.5 mm jacks only (2026-12-25)
 
@@ -169,9 +184,75 @@ plug in a moving droid, so check the jack's grip and mounting strength.
 
 The same as PunderCAN, CapabilitiesAPI and WirelessCAN.
 
-## Open: ground-loop isolation
+### UART: 3 pins, with ground (2026-12-25)
 
-With a shared ground, every audio cable closes a loop. Compare these on the prototype:
+DroidCANBridge's UART has no ground pin because its device is powered from the bridge. This board and its
+controller have separate 5 V feeds, so without a ground wire the signal return would share wiring with
+servo and amplifier current. The pin order and the PTC in the ground pin are DroidPowerSense's. The CAN
+connectors are also 3-pin JST-XH, so label them clearly.
+
+### Ground loops: differential inputs and a ground-sensing output (2026-12-25)
+
+No transformers on the board. If hum remains on the prototype, try an inline isolator on the cable before
+adding any. The output stage is planned as a DRV632: differential inputs, 2 Vrms from 3.3 V, already on
+Vocalizer CAN.
+
+### Power (2026-12-25, calculated, not yet simulated)
+
+VSYS is the higher of the 5 V input and USB, less one SS14 (0.55 V at most).
+
+| Rail | Part | Output | Worst-case headroom, 4.75 V input | On USB at 4.4 V |
+|---|---|---|---|---|
+| +3V3 | TLV1117LV33 | 3.3 V | 0.85 V, needs 0.455 V typical at 1 A | 0.50 V |
+| +3V3_A | LP5907-3.3 | 3.3 V, 250 mA | 0.85 V, needs 0.25 V at most | 0.50 V |
+| +3V7_BT | TLV75801P, 47 kΩ / 8.2 kΩ | 3.59-3.82 V | 0.38 V, needs 0.13 V at most at 500 mA | 0.03 V: it follows the input down to about 3.7 V |
+
+The BM83 accepts 3.2-4.2 V, so it still runs on weak USB. Microchip recommends a 2.93 V open-drain reset
+chip when it isn't run from a battery (DS70005402H, 6.2): TLV803S.
+
+### ESP32-S3 pins (2026-12-25, draft until the layout)
+
+| Use | GPIO | Note |
+|---|---|---|
+| ADC: I2C SDA, SCL, interrupt | 8, 9, 44 | |
+| 24.576 MHz clock in | 11 | |
+| ADC: bit clock, frame clock, data in | 12, 13, 14 | S3 is slave |
+| DAC: bit clock, frame clock, data out | 15, 16, 17 | S3 is master |
+| DAC mute, line driver mute | 38, 21 | Pull-downs: silent until firmware starts |
+| BM83: bit clock, frame clock, data in | 4, 5, 10 | Separate from the DAC's, see below |
+| BM83: UART out, UART in | 7, 6 | |
+| BM83: reset, power button | 1, 2 | |
+| BM83: boot mode (P3_4), supply enable | 42, 41 | Enable has a pull-down: off at power-up |
+| CAN TX, RX | 47, 48 | |
+| UART TX, RX | 39, 40 | |
+| USB | 19, 20 | Fixed |
+| Status LED | 18 | Pulses high for about 60 µs at power-up, harmless on an LED |
+| Not usable | 35, 36, 37 | Used by the module's PSRAM |
+| Left alone | 0, 3, 45, 46, 43 | Boot settings; 43 prints the boot log. 0 gets the boot button. |
+
+- **The BM83 gets its own copies of the audio clocks.** Shared with the DAC, they would drive current into
+  the BM83 while it is switched off. Firmware must release every BM83 pin, or hold it low, before cutting
+  its power.
+- GPIO 1-20 pulse at power-up (ESP32-S3 datasheet, Table 2-2), so mutes, CAN and the BM83's supply
+  enable avoid them.
+
+### Parts checked (2026-12-25)
+
+| Part | Mouser | DigiKey | LCSC | JLCPCB |
+|---|---|---|---|---|
+| PCM1865DBTR | 8,002 | 1,856 | 518 | 518 |
+| TLV320ADC5140IRTWR (fallback) | 4,021 | 0 | 636 | 636 |
+| PCM5102APWR | 2,446 | 0 | 0 | 0 |
+| DRV632PWR | 95 | 3,922 | 1,160 | 1,163 |
+| ASFL1-24.576MHZ-EC-T oscillator | 3,698 | 4,210 | 59 | 72 |
+| LP5907MFX-3.3/NOPB | 103,929 | 205,808 | 33,440 | 34,490 |
+| TLV75801PDBVR | 0 | 95,525 | 67,130 | 67,975 |
+| TLV1117LV33DCYR | 29,264 | 101,502 | 88,975 | 89,154 |
+| TLV803SDBZR | 12,214 | 20,219 | 18,990 | 18,990 |
+
+## Ground-loop options compared
+
+With a shared ground, every audio cable closes a loop. The options behind the decision above:
 
 | Where | Option | For | Against |
 |---|---|---|---|
@@ -183,12 +264,12 @@ With a shared ground, every audio cable closes a loop. Compare these on the prot
 ## What the prototype must answer
 
 - [ ] Both wired inputs, Bluetooth, mixing and CAN together with no dropouts
-- [ ] The ADC's TDM output and the shared Bluetooth/DAC port, with the S3 following the ADC's clock
+- [ ] The ADC's TDM output at 12.288 MHz: clean edges, and no slipped or swapped channels over hours
+- [ ] The S3's second I2S port running from the external oscillator, in step with the ADC
 - [ ] BM83 on the board's clock for hours, from 44.1 and 48 kHz sources, with no clicks
 - [ ] An iPhone picks AAC
 - [ ] The S3 switches the BM83 to receive after every power-up, and AAC is on
 - [ ] The S3 loads the BM83's settings image and recovers from an interrupted load
-- [ ] Hum with every ground shared, for each isolation option
-- [ ] Bass response and distortion at 2 Vrms, if transformers are used
+- [ ] Hum with every ground shared, then with an inline isolator if needed
 - [ ] End-to-end latency (no target set yet)
 - [ ] XBee range while driving, with Bluetooth powered off, idle and streaming

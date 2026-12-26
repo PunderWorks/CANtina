@@ -1,0 +1,38 @@
+{
+  "DRV632": {
+    "fetched": "2026-12-25",
+    "file": "DRV632.pdf",
+    "sha256": "de941cb4e72b0539a874b3ccf16a35a9512396b8da94c52cf0b5f9543b463c0d",
+    "url": "https://www.ti.com/lit/ds/symlink/drv632.pdf"
+  },
+  "LP5907": {
+    "fetched": "2026-12-25",
+    "file": "LP5907.pdf",
+    "sha256": "f5deda2f0cd6f251622fa0fbb57fd0ddff831b797f96b9a0a53ed35059e1c4ba",
+    "url": "https://www.ti.com/lit/ds/symlink/lp5907.pdf"
+  },
+  "PCM1865": {
+    "fetched": "2026-12-25",
+    "file": "PCM1865.pdf",
+    "sha256": "c42b9dfac5d8a4f684edc45edc8a3b2b82d3e26ea352f1e019044ed8aad4ab50",
+    "url": "https://www.ti.com/lit/ds/symlink/pcm1865.pdf"
+  },
+  "PCM5102A": {
+    "fetched": "2026-12-25",
+    "file": "PCM5102A.pdf",
+    "sha256": "a522083606b8e994875883215046fbdb92fd362996ca97719d259fbe9df07a85",
+    "url": "https://www.ti.com/lit/ds/symlink/pcm5102a.pdf"
+  },
+  "TLV758P": {
+    "fetched": "2026-12-25",
+    "file": "TLV758P.pdf",
+    "sha256": "bd4cc8d8930a54037b4cef32bc8ec3cea63f64eb4fa159e028d892b1d9160fbe",
+    "url": "https://www.ti.com/lit/ds/symlink/tlv758p.pdf"
+  },
+  "TLV803": {
+    "fetched": "2026-12-25",
+    "file": "TLV803.pdf",
+    "sha256": "06903c775157dc9d5ce422a18b84bb003c76e20f6f0ec66084f0841f298acf89",
+    "url": "https://www.ti.com/lit/ds/symlink/tlv803.pdf"
+  }
+}
