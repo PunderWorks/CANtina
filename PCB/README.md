@@ -13,7 +13,7 @@ or drawn.
 |---|---|
 | Function | Mix two wired stereo sources and Bluetooth audio into one stereo output. True stereo throughout. It doesn't store or trigger sounds. |
 | Wired inputs | Two 3.5 mm stereo jacks. Typical sources: an HCR vocalizer and Amidala V2 (both about 2 Vrms full scale). Useful with either one missing, since V2 Lite has no audio. |
-| Bluetooth | Built in on every board, not an option. Off until commanded on. |
+| Bluetooth | Built in on every board, not an option. Off until commanded on. SBC first, then AAC for the best quality the board can receive. |
 | Output | One 3.5 mm stereo jack at line level. Builders use many different amplifiers. |
 | Grounding | Assume the sources, the amplifier and this board all share the droid's ground. Ground-loop noise must be handled on the inputs and the output. |
 | Activity | Know when audio is playing on each source, and report start, stop and level. |
@@ -52,8 +52,8 @@ Bluetooth audio.
 - **CAN:** its TWAI controller is classic CAN, which is what the bus uses. PunderCAN already has an
   ESP32 TWAI driver.
 - **Updates:** PunderCAN's ESP32 firmware updates over CAN, with rollback, need no custom bootloader.
-- **Supply (2026-12-25):** the 4 MB N4 version had 14,728 at Mouser ($5.60) and 41,892 at JLCPCB. The
-  flash size is open: it has to hold two copies of the firmware.
+- **Module: the 16 MB N16 version.** It leaves room for two firmware copies once AAC is added, for about
+  $0.30 more than the 4 MB N4. Stock on 2026-12-25: 9,500 at Mouser ($5.88), 11,928 at JLCPCB.
 
 Rejected:
 
@@ -77,8 +77,25 @@ Accepted risks:
 
 Framework: Arduino on pioarduino 55.03.39, as on Amidala. Checked 2026-12-25: PunderCAN's
 `esp32_node` example compiles for `esp32dev` with no warnings, and the prebuilt configuration has
-firmware rollback and Bluetooth audio receive (A2DP) on. Its external-codec option is off, so expect
-the standard SBC codec only, not AAC, unless we build our own configuration.
+firmware rollback and Bluetooth audio receive (A2DP) on. As shipped, it receives SBC only.
+
+### Bluetooth codecs: SBC first, AAC planned (2026-12-25)
+
+Every Bluetooth audio source supports SBC, so it comes first and stays as the fallback. AAC follows,
+mainly for iPhones, which don't offer aptX or LDAC.
+
+What AAC needs:
+
+- **Our own framework configuration.** ESP-IDF's `CONFIG_BT_A2DP_USE_EXTERNAL_CODEC` hands the
+  undecoded audio to our firmware. It is off in the prebuilt framework; pioarduino can rebuild it with
+  `custom_sdkconfig`. SBC then has to be decoded by our firmware too.
+- **A decoder.** Espressif's `esp_audio_codec` supports the original ESP32 and decodes both AAC and SBC.
+  Its published figures for 48 kHz stereo AAC-LC are 51 KB of heap and 6.75 % CPU, measured on an
+  ESP32-S3, so measure them again here. Its license is listed as "Custom": read it before depending on
+  it.
+
+So keep decoding behind an interface in the firmware, with SBC and AAC as two implementations, and leave
+memory for AAC when setting budgets.
 
 ### CAN: PunderCAN, with settings through CapabilitiesAPI (2026-12-25)
 
@@ -125,6 +142,7 @@ With a shared ground, every audio cable closes a loop. Compare these on the prot
 ## What the prototype must answer
 
 - [ ] ESP32: Bluetooth, two wired inputs, mixing and CAN together with no dropouts; CPU and RAM left over
+- [ ] The same with AAC, after SBC works: heap and CPU on the original ESP32, and that an iPhone picks AAC
 - [ ] PunderCAN on an original ESP32, on a real bus
 - [ ] Hum with every ground shared, for each isolation option
 - [ ] Bass response and distortion at 2 Vrms, if transformers are used
