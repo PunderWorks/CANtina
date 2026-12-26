@@ -1,11 +1,12 @@
 # CANtina hardware
 
-The electrical design is Stackup KDL in [stackup/](stackup/). The KiCad project (`CANtina.*`) will be laid
-out from it. Manufacturer datasheets go in `datasheets/`, with their source URLs in
+The electrical design is Stackup KDL in [stackup/](stackup/). The KiCad board (`CANtina.kicad_pcb`) is synced
+from it and never wired by hand. Manufacturer datasheets go in `datasheets/`, with their source URLs in
 `datasheets/manifest.json`.
 
 Status (2026-12-26): the circuit is designed, and its input, output and Bluetooth supply are simulated.
-Nothing has been laid out or built. The first board is the prototype, and firmware starts once it exists.
+The KiCad board has every part and net, but nothing is placed yet. The first board is the prototype, and
+firmware starts once it exists.
 
 ## Requirements
 
@@ -44,9 +45,14 @@ Proposed, to be tuned on the prototype:
 
 ## Decisions
 
-### MCU: ESP32-S3-WROOM-1-N16R8 for mixing, CAN and UART (2026-12-25)
+### MCU: ESP32-S3-WROOM-1U-N16R8 for mixing, CAN and UART (2026-12-25)
 
-The same module as Amidala, with a separate module for Bluetooth, since the S3 has no Bluetooth Classic.
+The same module as Amidala except for its antenna, with a separate module for Bluetooth, since the S3 has
+no Bluetooth Classic.
+
+- **WROOM-1U (2026-12-26):** a U.FL connector instead of a PCB antenna. We never use its radio, so nothing
+  is plugged in. It needs no antenna keepout and no board edge, and it is 6 mm shorter. The pads are the
+  same as the WROOM-1's.
 
 - **Wired audio is protected:** Bluetooth can crash, restart or be updated without stopping the mixer.
 - **Audio ports:** two I2S controllers. One takes all four ADC channels as TDM; the other takes
@@ -54,7 +60,7 @@ The same module as Amidala, with a separate module for Bluetooth, since the S3 h
 - **CAN and updates:** classic CAN, which is what the bus uses. PunderCAN's ESP32 driver and firmware
   updates over CAN, with rollback, work as they are. PunderCAN's CI already builds for the S3.
 - **Framework:** Arduino on pioarduino 55.03.39, as on Amidala.
-- **Supply (2026-12-25):** 24,309 at Mouser ($6.90), 3,137 at DigiKey, 28,606 at JLCPCB.
+- **Supply (2026-12-26):** 4,123 at Mouser and 6,111 at DigiKey ($6.76), 15,699 at LCSC, 18,475 at JLCPCB.
 
 Rejected:
 
@@ -179,6 +185,11 @@ specified at 256 fs TDM.
 
 No JST-XH audio headers. Start from the PJ-327A used on Amidala V2 and Vocalizer CAN. Nothing locks the
 plug in a moving droid, so check the jack's grip and mounting strength.
+
+### Board: 4 layers (2026-12-26)
+
+Signal, ground, power, signal, 1.6 mm, ENIG: Amidala V2's layer stack and design rules for PCBWay. The
+solid ground plane matters for the audio and is required under the BM83.
 
 ### License: MIT (2026-12-25)
 
