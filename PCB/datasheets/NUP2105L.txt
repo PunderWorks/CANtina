@@ -1,0 +1,701 @@
+                                                              Share Feedback              Active                            DATA SHEET
+                                                              Your Opinion Matters        View Replacements            www.onsemi.com
+
+
+ESD Protection Diode                                                                               SOT-23
+27 V Dual Line CAN Bus Protector                                                            DUAL BIDIRECTIONAL
+                                                                                           VOLTAGE SUPPRESSOR
+                                                                                             350 W PEAK POWER
+NUP2105L, SZNUP2105L
+   The SZ/NUP2105L has been designed to protect the CAN
+transceiver in high-speed and fault tolerant networks from ESD and
+other harmful transient voltage events. This device provides
+bidirectional protection for each data line with a single compact
+                                                                                                              SOT-23
+SOT-23 package, giving the system designer a low cost option for                                             CASE 318
+improving system reliability and meeting stringent EMI requirements.                                         STYLE 28
+Features
+• 350 W Peak Power Dissipation per Line (8/20 msec Waveform)                                  PIN 1
+• Low Reverse Leakage Current (< 100 nA)                                                                                          PIN 3
+                                                                                              PIN 2
+• Low Capacitance High-Speed CAN Data Rates
+• IEC Compatibility: − IEC 61000-4-2 (ESD): Level 4, 30 kV
+                     − IEC 61000-4-4 (EFT): 40 A – 5/50 ns                                               CAN_H
+                                                                                         CAN
+                     − IEC 61000-4-5 (Lighting) 8.0 A (8/20 ms)                                          CAN_L              CAN Bus
+                                                                                      Transceiver
+• ISO 7637-2 Pulse 2a: 9.5 A
+• ISO 7637-3 Pulse 3a, b: 50 A                                                                                                     NUP2105L
+• SZ Prefix for Automotive and Other Applications Requiring Unique
+  Site and Control Change Requirements; AEC-Q101 Qualified and
+  PPAP Capable
+• These Devices are Pb-Free, Halogen Free/BFR Free and are RoHS
+  Compliant                                                                                         MARKING DIAGRAM
+
+Applications
+• Industrial Control Networks                                                                                 27EMG
+   ♦ Smart Distribution Systems (SDS®)                                                                          G
+   ♦ DeviceNet™                                                                                         1
+• Automotive Networks                                                                           27E         = Device Code
+   ♦ Low and High-Speed CAN                                                                     M           = Date Code
+   ♦ Fault Tolerant CAN                                                                         G           = Pb-Free Package
+                                                                                           (Note: Microdot may be in either location)
+ MAXIMUM RATINGS (TJ = 25 °C, unless otherwise specified)
+                      Rating                       Symbol       Max         Unit
+ Peak Power Dissipation (Note 1)                    PPK         350          W                  ORDERING INFORMATION
+   8/20 ms Double Exponential Waveform                                               See detailed ordering and shipping information on page 9 of
+                                                                                     this data sheet.
+ Junction and Storage Temperature Range            TJ, Tstg    −55 to       °C
+                                                               +150
+ Lead Solder Temperature (10 s)                      TL         260         °C
+ Human Body Model (HBM)                             ESD         ±16         kV
+ Machine Model (MM)                                             ±0.4
+ IEC 61000-4-2 Contact                                          ±30
+ IEC 61000-4-2 Air                                              ±30
+ ISO 10605 Contact (330 pF / 330 W)                             ±30
+ ISO 10605 Contact (330 pF / 2 kW)                              ±30
+ ISO 10605 Contact (150 pF / 2 kW)                              ±30
+ Maximum Peak Pulse Current, 8/20 ms                 IPP        8.0          A
+Stresses exceeding those listed in the Maximum Ratings table may damage the
+device. If any of these limits are exceeded, device functionality should not be
+assumed, damage may occur and reliability may be affected.
+1. Non-repetitive current pulse per Figure 6.
+
+
+
+
+© Semiconductor Components Industries, LLC, 2003                        1                                        Publication Order Number:
+December, 2026 − Rev. 13                                                                                                      NUP2105L/D
+                                                  NUP2105L, SZNUP2105L
+
+    ELECTRICAL CHARACTERISTICS
+    (TA = 25 °C unless otherwise noted)
+                                                                                                       IPP
+    Symbol                          Parameter
+      IPP      Maximum Reverse Peak Pulse Current
+      VC       Clamping Voltage @ IPP                                                                   IT
+     VRWM      Working Peak Reverse Voltage                                         VC VBR VRWM       IR
+                                                                                                                                    V
+                                                                                                              IR VRWM VBR VC
+       IR      Maximum Reverse Leakage Current @ VRWM                                                        IT
+      VBR      Breakdown Voltage @ IT
+       IT      Test Current
+*     See Application Note AND8308/D for detailed explanations of                                            IPP
+      data sheet parameters.
+
+
+
+
+                                                                                             Figure 1. Bi-Directional
+
+
+    ELECTRICAL CHARACTERISTICS (TJ = 25 °C, unless otherwise specified)
+     Symbol                       Parameter                              Test Conditions               Min         Typ       Max        Unit
+      VRWM       Reverse Working Voltage                     (Note 2)                                  24           −          −         V
+       VBR       Breakdown Voltage                           IT = 1 mA (Note 3)                       26.2          −          32        V
+        IR       Reverse Leakage Current                     VRWM = 24 V                                −          1.5       100        nA
+       VC        Clamping Voltage                            IEC61000-4-2, +/− 8 kV Contact                  See Figures 8−9
+       VC        Clamping Voltage                            ITLP = 4 A                                 −          33          −         V
+                   TLP                                       ITLP = 8 A                                 −          37          −
+                   (See Figures 12−13)                       ITLP = 16 A                                −          43          −
+                   (Note 3)                                  ITLP = 20 A                                −          46          −
+       VC        Clamping Voltage                            IPP = 5 A                                  −          33          40        V
+                   8/20 ms Waveform                          IPP = 8 A                                  −          37          44
+                   (See Figures 6−7)
+       Rdyn      Dynamic Resistance                          TLP Pulse                                  −           1          −         W
+        CJ       Capacitance                                 VR = 0 V, f = 1 MHz (Line to GND)          −          26          30       pF
+       DC        Diode Capacitance                           VR = 0 V, f = 1 MHz (Line 1 to GND         −          0.3         −         %
+                                                             and Line 2 to GND)
+        IL       Insertion Loss                              f = 1 GHz                                  −          12          −        dB
+                                                             f = 5 GHz                                  −          2           −
+       RL        Return Loss                                 f = 1 GHz                                  −          0.8         −        dB
+                                                             f = 5 GHz                                  −           5          −
+Product parametric performance is indicated in the Electrical Characteristics for the listed test conditions, unless otherwise noted. Product
+performance may not be indicated by the Electrical Characteristics if operated under different conditions.
+2. Surge protection devices are normally selected according to the working peak reverse voltage (VRWM), which should be equal or greater than
+   the DC or continuous peak operating voltage level.
+3. VBR is measured at pulse test current IT.
+4. Pulse waveform per Figure 6.
+
+
+
+
+                                                           www.onsemi.com                                                Share Feedback
+                                                                     2                                                   Your Opinion Matters
+                                                                                             NUP2105L, SZNUP2105L
+
+                                                                  TYPICAL PERFORMANCE CURVES (TJ = 25 °C unless otherwise noted)
+
+
+                  1.E+00                                                                                                                           35
+                  1.E−01                                                                                                                                                                    f = 1.0 MHz, Line to
+                  1.E−02                                                                                                                                                                    Ground
+
+
+
+
+                                                                                                                           C, CAPACITANCE (pF)
+                  1.E−03                                                                                                                           30
+                                                                                                                                                               125 °C
+
+
+
+CURRENT (A)
+                  1.E−04
+                  1.E−05                                                                                                                           25             25 °C
+                  1.E−06
+                  1.E−07
+                  1.E−08                                                                                                                           20
+                                                                                                                                                             −40 °C
+                  1.E−09
+                  1.E−10
+                                                                                                                                                   15
+                  1.E−11
+                  1.E−12
+                  1.E−13                                                                                                                           10
+                       −40                        −30       −20    −10         0      10        20      30        40                                     0              2              4             6          8          10
+                                                                       VOLTAGE (V)                                                                                          VR, REVERSE VOLTAGE (V)
+
+                                                        Figure 2. IV Characteristics                                                                         Figure 3. Typical Junction Capacitance vs
+                                                                                                                                                                          Reverse Voltage
+
+
+                                       25                                                                                                          100
+
+
+
+
+       VR, REVERSE BIAS VOLTAGE (V)
+                                                            125 °C
+                                                                                           TA = 150 °C
+
+
+
+
+                                                                                                                           POWER DISSIPATION (%)
+                                       20           65 °C                                                                                          80
+
+                                                                  25 °C, −55 °C
+                                       15                                                                                                          60
+
+
+                                       10                                                                                                          40
+
+
+                                        5                                                                                                          20
+
+
+                                        0                                                                                                            0
+                                            0      2         4         6       8      10        12      14        16                                     0            25          50        75           100        125   150
+                                                             IL, LEAKAGE CURRENT (nA)                                                                                          TEMPERATURE (°C)
+
+                                                Figure 4. IR vs. Temperature Characteristics                                                                   Figure 5. Steady State Power Derating
+
+
+
+                                      110                                                                                                           45
+                                      100                                                            tr = 8 ms                                      40
+
+
+
+
+       PEAK PULSE CURRENT (%)
+                                      90                                                             td = 20 ms
+                                                                                                                                                    35
+                                      80
+
+
+                                                                                                                            VCLAMP (V)
+                                                                                                                                                    30
+                                      70                               c-t
+                                      60                                                                                                            25
+                                      50                                      td = IPP/2                                                            20
+                                      40                                                                                                            15
+                                      30
+                                                                                                                                                    10
+                                      20
+                                      10                                                                                                             5
+                                       0                                                                                                             0
+                                            0           5         10           15          20         25          30                                 −20          0          20        30        40        60        80   100
+                                                                           t, TIME (ms)                                                                                                    IPP (A)
+
+                                                    Figure 6. Pulse Waveform (8/20 ms)                                                                       Figure 7. Clamping Voltage vs. Peak Pulse
+                                                                                                                                                                          Current (8/20 ms)
+
+
+
+
+                                                                                                         www.onsemi.com                                                                                  Share Feedback
+                                                                                                                       3                                                                                 Your Opinion Matters
+                                                                                      NUP2105L, SZNUP2105L
+
+                                                       TYPICAL PERFORMANCE CURVES (TJ = 25 °C unless otherwise noted) (continued)
+                                 140.0                                                                                                                             20.0
+                                 120.0                                                                                                                              0.0
+                                 100.0                                                                                                                             −20
+
+
+
+
+        VOLTAGE (V)                                                                                                                             VOLTAGE (V)
+                                  80.0                                                                                                                             −40
+                                  60.0                                                                                                                             −60
+
+                                  40.0                                                                                                                             −80
+
+                                  20.0                                                                                                                        −100
+                                     0.0                                                                                                                      −120
+                                 −20.0                                                                                                                        −140
+                                      −20          0         20        40        60        80          100                                                        −20            0         20         40         60         80          100
+                                                                   TIME (ns)                                                                                                                       TIME (ns)
+
+                                               Figure 8. IEC61000-4-2 +8 kV Contact                                                                                           Figure 9. IEC61000-4-2 −8 kV Contact
+
+
+
+                                         0                                                                                                                          50
+
+                                                                                                                                                                    45
+
+
+
+
+        S(2, 1) MAGNITUDE (dB)
+                                         −5
+
+
+
+
+                                                                                                                                                CAPACITANCE (pF)
+                                     −10                                                                                                                            40
+
+                                     −15                                                                                                                            35
+
+                                     −20                                                                                                                            30
+
+                                     −25                                                                                                                            25
+
+                                     −30                                                                                                                            20
+                                      1.E+07              1.E+08               1.E+09             1.E+10                                                             1.E+07                       1.E+08                           1.E+09
+                                                              FREQUENCY (Hz)                                                                                                                    FREQUENCY (Hz)
+
+                                                   Figure 10. Typical Insertion Loss                                                                                      Figure 11. Typical Capacitance vs. Frequency
+
+
+
+                         32                                                                       16                                            −32                                                                                −16
+
+                         28                                                                       14                                            −28                                                                                −14
+
+
+
+
+                                                                                                                                                                                                                                         EQUIVALENT VIEC (kV)
+                                                                                                       EQUIVALENT VIEC (kV)
+                         24                                                                       12                                            −24                                                                                −12
+
+
+
+
+TLP CURRENT (A)                                                                                                               TPL CURRENT (A)
+                         20                                                                       10                                            −20                                                                                −10
+
+                         16                                                                       8                                             −16                                                                                −8
+
+                         12                                                                       6                                             −12                                                                                −6
+
+                                 8                                                                4                                                  −8                                                                           −−4
+
+                                 4                                                                2                                                  −4                                                                            −2
+
+                                 0                                                                0                                                          0                                                                      0
+                                     0        10        20        30        40        50         60                                                           0            −10       −20        −30        −40        −50        −60
+                                                             VOLTAGE (V)                                                                                                                   VOLTAGE (V)
+
+                                               Figure 12. Positive TLP IV Curve                                                                                             Figure 13. Negative TLP IV Curve
+
+
+
+
+                                                                                                www.onsemi.com                                                                                                   Share Feedback
+                                                                                                                              4                                                                                  Your Opinion Matters
+                                            NUP2105L, SZNUP2105L
+
+                                                       APPLICATIONS
+
+Background                                                             ESD. The NUP2105L has been tested to EMI and ESD
+  The Controller Area Network (CAN) is a serial                        levels that exceed the specifications of popular high speed
+communication protocol designed for providing reliable                 CAN networks.
+high speed data transmission in harsh environments. surge
+protection diodes provide a low cost solution to conducted             CAN Physical Layer Requirements
+and radiated Electromagnetic Interference (EMI) and                       Table 1 provides a summary of the system requirements
+Electrostatic Discharge (ESD) noise problems. The noise                for a CAN transceiver. The ISO 11898-2 physical layer
+immunity level and reliability of CAN transceivers can be              specification forms the baseline for most CAN systems. The
+easily increased by adding external surge protection diodes            transceiver requirements for the Honeywell® Smart
+to prevent transient voltage failures.                                 Distribution     Systems      (SDS®)       and   Rockwell
+  The NUP2105L provides a surge protection solution for                (Allen-Bradley) DeviceNet™ high speed CAN networks are
+CAN data communication lines. The NUP2105L is a dual                   similar to ISO 11898-2. The SDS and DeviceNet transceiver
+bidirectional surge protection device in a compact                     requirements are similar to ISO 11898-2; however, they
+SOT-23 package. This device is based on Zener technology               include minor modifications required in an industrial
+that optimizes the active area of a PN junction to provide             environment.
+robust protection against transient EMI surge voltage and
+
+Table 1. Transceiver Requirements for High-Speed CAN Networks
+ Parameter                        ISO 11898-2                          SDS Physical Layer            DeviceNet
+                                                                       Specification 2.0
+ Min / Max Bus Voltage            −3.0 V / 16 V                        11 V / 25 V                   Same as ISO 11898-2
+ (12 V System)
+ Common Mode Bus Voltage          CAN_L:
+                                   −2.0 V (min)                        Same as ISO 11898-2           Same as ISO 11898-2
+                                   2.5 V (nom)
+                                  CAN_H:
+                                   2.5 V (nom)
+                                   7.0 V (max)
+ Transmission Speed               1.0 Mb/s @ 40 m                      Same as ISO 11898-2           500 kb/s @ 100 m
+                                  125 kb/s @ 500 m                                                   125 kb/s @ 500 m
+ ESD                              Not specified, recommended           Not specified, recommended    Not specified, recommended
+                                  w $8.0 kV (contact)                  w $8.0 kV (contact)           w $8.0 kV (contact)
+ EMI Immunity                     ISO 7637-3, pulses ‘a’ and ‘b’       IEC 61000-4-4 EFT             Same as ISO 11898-2
+ Popular Applications             Automotive, Truck, Medical           Industrial Control Systems    Industrial Control Systems
+                                  and Marine Systems
+
+
+
+
+                                                      www.onsemi.com                                             Share Feedback
+                                                                   5                                             Your Opinion Matters
+                                               NUP2105L, SZNUP2105L
+
+EMI Specifications                                                        61000-4 and ISO 7637 tests are similar; however, the IEC
+   The EMI protection level provided by the surge protection              standard was created as a generic test for any electronic
+device can be measured using the International Organization               system, while the ISO 7637 standard was designed for
+for Standardization (ISO) 7637-2 and -3 specifications that               vehicular applications. The IEC61000-4-4 Electrical Fast
+are representative of various noise sources. The ISO 7637-2               Transient (EFT) specification is similar to the ISO 7637-3
+specification is used to define the susceptibility to coupled             pulse 3a and b tests and is a requirement of SDS CAN
+transient noise on a 12 V power supply, while ISO 7637-3                  systems. The IEC 61000-4-5 test is used to define the power
+defines the noise immunity tests for data lines. The ISO 7637             absorption capacity of a surge protection device and long
+tests also verify the robustness and reliability of a design by           duration voltage transients such as lightning. Table 2
+applying the surge voltage for extended durations.                        provides a summary of the ISO 7637 and IEC 61000-4-X
+   The IEC 61000-4-X specifications can also be used to                   test specifications. Table 3 provides the NUP2105L’s ESD
+quantify the EMI immunity level of a CAN system. The IEC                  test results.
+
+Table 2. ISO 7637 and IEC 61000-4-X Test Specifications
+           Test             Waveform          Test Specifications                 NUP2105L Results             Simulated Noise Source
+                                                Vs = 0 to −100 V                      Imax = 1.75 A           DUT (Note 1) in parallel with
+                                                  Imax = 10 A                      Vclamp_max = 31 V          inductive load that is
+                                                                                 tduration = 5000 pulses      disconnected from power
+                              Pulse 1
+                                              tduration = 5000 pulses                                         supply.
+                                                                                  Ri = 10 W, tr = 1.0 ms,
+                                                                              td_10% = 2000 ms, t1 = 2.5 s,
+ISO 7637-2
+                                                                                t2 = 200 ms, t3 = 100 ms
+12 V Power Supply Lines                          Vs = 0 to +50 V                       Imax = 9.5 A           DUT in series with inductor
+(Note 2)                                    coupled onto 14 V battery              Vclamp_max = 42 V          (wire harness) that is
+                                                   Imax = 10 A                   tduration = 5000 pulses      disconnected from load.
+                             Pulse 2a
+                                              tduration = 5000 pulses             Ri = 2 W, tr = 1.0 ms,
+                                                                               td_10% = 50 ms, t1 = 2.5 s,
+                                                                                      t2 = 200 ms
+
+                                                    Vs = −60 V                    Imax = 50 A (Note 4)        Switching noise of inductive
+                             Pulse ‘a’             Imax = 1.2 A                    Vclamp_max = 40 V          loads.
+                                                                                 tduration = 60 minutes
+ISO 7637-3
+                                              tduration = 10 minutes
+                                                                                   Ri = 50 W, tr = 5.0 ns,
+Repetitive data line fast                           Vs = +40 V
+transients (Note 3)                                                           td_10% = 100 ns, t1 = 100 ms,
+                             Pulse ‘b’             Imax = 0.8 A                   t2 = 10 ms, t3 = 90 ms
+                                              tduration = 10 minutes
+                                               Vopen circuit = 2.0 kV                   (Note 5)              Switching noise of inductive
+                                                Ishort circuit = 40 A                                         loads.
+                                           (Level 4 = Severe Industrial
+                                                  Environment)
+IEC 61000-4-4
+                                               Ri = 50 W, tr < 5.0 ns,
+Data Line EFT
+                                          td_50% = 50 ns, tburst = 15 ms,
+                                              fburst = 2.0 to 5.0 kHz,
+                                                  trepeat = 300 ms
+                                                tduration = 1 minute
+                                             Vopen circuit = 1.2/50 ms,               Imax = 8.0 A            Lightning, nonrepetitive
+                                              Ishort circuit = 8/20 ms                                        power line and load
+IEC 61000-4-5
+                                                                                                              switching
+                                                    Ri = 50 W
+1. DUT = device under test.
+2. Test specifications were taken from ISO7637-2: 2004 version.
+3. Test specifications were taken from ISO7637-3: 1995 version.
+4. DUT was tested to ISO7637-2: 2004 pulse 3a,b specification for more rigorous test.
+5. The EFT immunity level was measured with test limits beyond the IEC 61000-4-4 test, but with the more severe test conditions of
+   ISO 7637-3.
+
+
+
+
+                                                         www.onsemi.com                                               Share Feedback
+                                                                    6                                                 Your Opinion Matters
+                                               NUP2105L, SZNUP2105L
+
+ Table 3. NUP2105L ESD Test Results
+      ESD Specification                            Test                               Test Level                     Pass / Fail
+ Human Body Model                Contact                                   16 kV                           Pass
+                                 Contact                                   30 kV (Note 6)                  Pass
+ IEC 61000-4-2
+                                 Non-contact (Air Discharge)               30 kV (Note 6)                  Pass
+6. Test equipment maximum test voltage is 30 kV.
+
+Surge protection Diode Protection Circuit                               ESD Voltage Clamping
+   surge protection diodes provide protection to a                         For sensitive circuit elements it is important to limit the
+transceiver by clamping a surge voltage to a safe level. surge          voltage that an IC will be exposed to during an ESD event
+protection diodes have high impedance below and low                     to as low a voltage as possible. The ESD clamping voltage
+impedance above their breakdown voltage. A surge                        is the voltage drop across the ESD protection diode during
+protection Zener diode has its junction optimized to absorb             an ESD event per the IEC61000-4-2 waveform. Since the
+the high peak energy of a transient event, while a standard             IEC61000-4-2 was written as a pass/fail spec for larger
+Zener diode is designed and specified to clamp a                        systems such as cell phones or laptop computers it is not
+steady state voltage.                                                   clearly defined in the spec how to specify a clamping voltage
+   Figure 14 provides an example of a dual bidirectional                at the device level. onsemi has developed a way to examine
+surge protection diode array that can be used for protection            the entire voltage waveform across the ESD protection
+with the high-speed CAN network. The bidirectional array                diode over the time domain of an ESD pulse in the form of
+is created from four identical Zener surge protection diodes.           an oscilloscope screenshot, which can be found on the
+The clamping voltage of the composite device is equal to the            datasheets for all ESD protection diodes. For more
+breakdown voltage of the diode that is reversed biased, plus            information on how creates these screenshots and how to
+the diode drop of the second diode that is forwarded biased.            interpret them please refer to AND8307/D.
+
+                       CAN_H                                             Ipeak
+          CAN
+                       CAN_L           CAN Bus                           100%
+       Transceiver
+                                                                          90%
+
+                                             NUP2105L
+                                                                          I @ 30 ns
+
+
+                                                                          I @ 60 ns
+ Figure 14. High-Speed and Fault Tolerant CAN Surge
+                  Protection Circuit                                      10%
+
+                                                                                               tP = 0.7 ns to 1 ns
+
+
+                                                                                 Figure 15. IEC61000-4-2 Current Waveform
+
+             ESD Gun                                       Oscilloscope
+                                     TVS
+
+
+
+
+                                             50 W
+                                             Cable               50 W
+
+
+
+
+                                  Figure 16. Diagram of ESD Clamping Voltage Test Setup
+
+
+
+
+                                                          www.onsemi.com                                             Share Feedback
+                                                                  7                                                  Your Opinion Matters
+                                            NUP2105L, SZNUP2105L
+
+Transmission Line Pulse (TLP) Measurement                           amps current levels and under 100 ns time scale match those
+  TLP provides current versus voltage (I-V) curves in which         of an ESD event. This is illustrated in Figure 18 where an
+each data point is obtained from a 100 ns long rectangular          8 kV IEC 61000-4-2 current waveform is compared with
+pulse from a charged transmission line. A simplified                TLP current pulses at 8 A and 16 A. A TLP I-V curve shows
+schematic of a typical TLP system is shown in Figure 17.            the voltage at which the device turns on as well as how well
+TLP I-V curves of ESD protection devices accurately                 the device clamps voltage over a range of current levels.
+demonstrate the product’s ESD capability because the 10s of
+
+                                           L                       Attenuator
+                                                                                50 W Coax Cable
+                                                              SW
+                                                                       ÷
+                                       50 W Coax
+                                         Cable                             IM    VM
+                                                     10 MW
+
+
+                                                       VC                                  DUT
+
+                                                                            Oscilloscope
+
+                                               Figure 17. Basic TLP System
+
+
+
+
+               Figure 18. Comparison Between 8 kV IEC 61000-4-2 and 8 A and 16 A TLP Waveforms
+
+
+
+
+                                                    www.onsemi.com                                          Share Feedback
+                                                               8                                            Your Opinion Matters
+                                                      NUP2105L, SZNUP2105L
+
+ ORDERING INFORMATION
+                                 Device                                            Marking   Package                Shipping†
+ NUP2105LT1G                                                                        27E       SOT-23            3,000 / Tape & Reel
+ NUP2105LT1G-NC (Under Development)                                                          (Pb-Free)
+ SZNUP2105LT1G*
+ SZNUP2105LT1G-NC* (Under Development)
+
+ SZNUP2105LT3G*                                                                                                10,000 / Tape & Reel
+ SZNUP2105LT3G-NC* (Under Development)
+† For information on tape and reel specifications, including part orientation and tape sizes, please refer to our Tape and Reel Packaging
+  Specifications Brochure, BRD8011/D.
+* S, V and NSV Prefix for Automotive and Other Applications Requiring Unique Site and Control Change Requirements; AEC-Q101 Qualified
+  and PPAP Capable.
+
+
+
+
+ Honeywell and SDS are registered trademarks of Honeywell International Inc.
+ DeviceNet is a trademark of Rockwell Automation.
+
+
+                                                                 www.onsemi.com                                    Share Feedback
+                                                                               9                                   Your Opinion Matters
+                                                  NUP2105L, SZNUP2105L
+
+ REVISION HISTORY
+   Revision                                          Description of Changes                                                  Date
+       11         Updated datasheet with new information to ensure standardized format and up-to-date data.                5/11/2026
+       12         Added two new automotive OPNs.                                                                           6/11/2026
+       13         Updated Ordering Information table.                                                                      12/3/2026
+This document has undergone updates prior to the inclusion of this revision history table. The changes tracked here only reflect updates made
+on the noted approval dates.
+
+
+
+
+                                                           www.onsemi.com                                             Share Feedback
+                                                                     10                                               Your Opinion Matters
+                                                                                                                   MECHANICAL CASE OUTLINE
+                                                                                                                                                   PACKAGE DIMENSIONS
+
+
+
+                                                          SOT−23−3 (TO−236−3) 2.90x1.30x1.00 1.90P
+                                                                        CASE 318
+                                                                        ISSUE AV
+                                                                                                                                                                DATE 01 DEC 2026
+  SCALE 4:1
+
+
+
+
+                GENERIC
+            MARKING DIAGRAM*
+
+
+                         XXXMG
+                           G
+                  1
+
+          XXX = Specific Device Code
+          M = Date Code
+          G   = Pb−Free Package
+
+*This information is generic. Please refer to
+ device data sheet for actual part marking.
+ Pb−Free indicator, “G” or microdot “G”, may
+ or may not be present. Some products may
+ not follow the Generic Marking.
+
+                                                                            STYLES ON PAGE 2
+
+                                                                                         Electronic versions are uncontrolled except when accessed directly from the Document Repository.
+ DOCUMENT NUMBER:                          98ASB42226B                                   Printed versions are uncontrolled except when stamped “CONTROLLED COPY” in red.
+
+             DESCRIPTION:                  SOT−23−3 (TO−236−3) 2.90x1.30x1.00 1.90P                                                                                    PAGE 1 OF 2
+
+ onsemi and               are trademarks of Semiconductor Components Industries, LLC dba onsemi or its subsidiaries in the United States and/or other countries. onsemi reserves
+ the right to make changes without further notice to any products herein. onsemi makes no warranty, representation or guarantee regarding the suitability of its products for any particular
+ purpose, nor does onsemi assume any liability arising out of the application or use of any product or circuit, and specifically disclaims any and all liability, including without limitation
+ special, consequential or incidental damages. onsemi does not convey any license under its patent rights nor the rights of others.
+
+
+
+© Semiconductor Components Industries, LLC, 2019                                                                                                                       www.onsemi.com
+                                                          SOT−23−3 (TO−236−3) 2.90x1.30x1.00 1.90P
+                                                                        CASE 318
+                                                                        ISSUE AV
+                                                                                                                                                                DATE 01 DEC 2026
+
+
+
+
+STYLE 1 THRU 5:                STYLE 6:                         STYLE 7:                         STYLE 8:
+  CANCELLED                     PIN 1. BASE                      PIN 1. EMITTER                   PIN 1. ANODE
+                                    2. EMITTER                       2. BASE                          2. NO CONNECTION
+                                    3. COLLECTOR                     3. COLLECTOR                     3. CATHODE
+
+STYLE 9:                       STYLE 10:                        STYLE 11:             STYLE 12:                                  STYLE 13:                         STYLE 14:
+ PIN 1. ANODE                   PIN 1. DRAIN                     PIN 1. ANODE          PIN 1. CATHODE                             PIN 1. SOURCE                     PIN 1. CATHODE
+     2. ANODE                       2. SOURCE                        2. CATHODE            2. CATHODE                                 2. DRAIN                          2. GATE
+     3. CATHODE                     3. GATE                          3. CATHODE−ANODE      3. ANODE                                   3. GATE                           3. ANODE
+
+
+STYLE 15:                      STYLE 16:                        STYLE 17:                        STYLE 18:            STYLE 19:             STYLE 20:
+ PIN 1. GATE                    PIN 1. ANODE                     PIN 1. NO CONNECTION             PIN 1. NO CONNECTION PIN 1. CATHODE        PIN 1. CATHODE
+     2. CATHODE                     2. CATHODE                       2. ANODE                         2. CATHODE           2. ANODE              2. ANODE
+     3. ANODE                       3. CATHODE                       3. CATHODE                       3. ANODE             3. CATHODE−ANODE      3. GATE
+
+STYLE 21:                      STYLE 22:                        STYLE 23:                        STYLE 24:                       STYLE 25:                         STYLE 26:
+ PIN 1. GATE                    PIN 1. RETURN                    PIN 1. ANODE                     PIN 1. GATE                     PIN 1. ANODE                      PIN 1. CATHODE
+     2. SOURCE                      2. OUTPUT                        2. ANODE                         2. DRAIN                        2. CATHODE                        2. ANODE
+     3. DRAIN                       3. INPUT                         3. CATHODE                       3. SOURCE                       3. GATE                           3. NO CONNECTION
+
+STYLE 27:                      STYLE 28:
+ PIN 1. CATHODE                 PIN 1. ANODE
+     2. CATHODE                     2. ANODE
+     3. CATHODE                     3. ANODE
+
+
+
+
+                                                                                         Electronic versions are uncontrolled except when accessed directly from the Document Repository.
+ DOCUMENT NUMBER:                          98ASB42226B                                   Printed versions are uncontrolled except when stamped “CONTROLLED COPY” in red.
+
+             DESCRIPTION:                  SOT−23−3 (TO−236−3) 2.90x1.30x1.00 1.90P                                                                                    PAGE 2 OF 2
+
+ onsemi and               are trademarks of Semiconductor Components Industries, LLC dba onsemi or its subsidiaries in the United States and/or other countries. onsemi reserves
+ the right to make changes without further notice to any products herein. onsemi makes no warranty, representation or guarantee regarding the suitability of its products for any particular
+ purpose, nor does onsemi assume any liability arising out of the application or use of any product or circuit, and specifically disclaims any and all liability, including without limitation
+ special, consequential or incidental damages. onsemi does not convey any license under its patent rights nor the rights of others.
+
+
+
+© Semiconductor Components Industries, LLC, 2019                                                                                                                       www.onsemi.com
+ onsemi,                , and other names, marks, and brands are registered and/or common law trademarks of Semiconductor Components Industries, LLC dba “onsemi” or its affiliates
+ and/or subsidiaries in the United States and/or other countries. onsemi owns the rights to a number of patents, trademarks, copyrights, trade secrets, and other intellectual property.
+ A listing of onsemi’s product/patent coverage may be accessed at www.onsemi.com/site/pdf/Patent−Marking.pdf. onsemi reserves the right to make changes at any time to any
+ products or information herein, without notice. The information herein is provided “as−is” and onsemi makes no warranty, representation or guarantee regarding the accuracy of the
+ information, product features, availability, functionality, or suitability of its products for any particular purpose, nor does onsemi assume any liability arising out of the application or use
+ of any product or circuit, and specifically disclaims any and all liability, including without limitation special, consequential or incidental damages. Buyer is responsible for its products
+ and applications using onsemi products, including compliance with all laws, regulations and safety requirements or standards, regardless of any support or applications information
+ provided by onsemi. “Typical” parameters which may be provided in onsemi data sheets and/or specifications can and do vary in different applications and actual performance may
+ vary over time. All operating parameters, including “Typicals” must be validated for each customer application by customer’s technical experts. onsemi does not convey any license
+ under any of its intellectual property rights nor the rights of others. onsemi products are not designed, intended, or authorized for use as a critical component in life support systems
+ or any FDA Class 3 medical devices or medical devices with a same or similar classification in a foreign jurisdiction or any devices intended for implantation in the human body. Should
+ Buyer purchase or use onsemi products for any such unintended or unauthorized application, Buyer shall indemnify and hold onsemi and its officers, employees, subsidiaries, affiliates,
+ and distributors harmless against all claims, costs, damages, and expenses, and reasonable attorney fees arising out of, directly or indirectly, any claim of personal injury or death
+ associated with such unintended or unauthorized use, even if such claim alleges that onsemi was negligent regarding the design or manufacture of the part. onsemi is an Equal
+ Opportunity/Affirmative Action Employer. This literature is subject to all applicable copyright laws and is not for resale in any manner.
+
+
+ADDITIONAL INFORMATION
+    TECHNICAL PUBLICATIONS:                                                                               ONLINE SUPPORT: www.onsemi.com/support
+    Technical Library: www.onsemi.com/design/resources/technical−documentation                            For additional information, please contact your local Sales Representative at
+    onsemi Website: www.onsemi.com                                                                        www.onsemi.com/support/sales
+
+
+
+
+
