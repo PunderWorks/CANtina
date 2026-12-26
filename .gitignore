@@ -82,4 +82,5 @@ PCB/stackup.3dshapes/
 # PCB/libraries/3dmodels/README.md)
 PCB/libraries/3dmodels/WAGO_*.stp
 PCB/libraries/3dmodels/TS-1187A*.step
+PCB/libraries/3dmodels/BM83*.step
 PCB/libraries/3dmodels/*.zip

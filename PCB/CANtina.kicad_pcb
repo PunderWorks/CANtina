@@ -5611,7 +5611,7 @@
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz 90 0 0)
+				(xyz 270 0 0)
 			)
 		)
 	)
@@ -36269,7 +36269,7 @@
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz 90 0 0)
+				(xyz 270 0 0)
 			)
 		)
 	)
@@ -51261,7 +51261,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/RF_Module.3dshapes/Microchip_BM83.step"
+		(model "${KIPRJMOD}/libraries/3dmodels/BM83SM1-00TA.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -51269,7 +51269,7 @@
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz 0 0 0)
+				(xyz 270 0 0)
 			)
 		)
 	)
