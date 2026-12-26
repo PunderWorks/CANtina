@@ -13,8 +13,8 @@ is controlled over UART or CAN bus.
 
 CANtina only mixes. It doesn't store or trigger sounds.
 
-Status: planning. The requirements and main design decisions are in
-[PCB/README.md](PCB/README.md). There is no circuit or firmware yet.
+Status: the circuit is designed and simulated, but not laid out or built. The requirements, decisions
+and results are in [PCB/README.md](PCB/README.md). There is no firmware yet.
 
 ## License
 

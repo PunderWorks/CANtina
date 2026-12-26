@@ -1,0 +1,974 @@
+// CANtina project parts: parts the pinned @stackup library doesn't have. Every pin and pad below is
+// checked against the manufacturer's datasheet in ../datasheets/ (cited per part). Parts copied
+// from Amidala V2, DroidCANBridge and Vocalizer CAN keep their notes.
+
+use "@stackup/passives"
+use "@stackup/types"
+
+// ── Power ───────────────────────────────────────────────────────────────────────────────────
+
+// TLV1117LV33DCYR: TI 1 A, 3.3 V fixed LDO, SOT-223 (DCY). VIN 2-5.5 V recommended, 6 V
+// absolute maximum; dropout 365 mV typical at 800 mA; output ±1.5 % for VOUT > 2 V; IQ 100 µA
+// maximum; current limit 1.1 A minimum (TLV1117LV.pdf p. 1, 4-5). Pins: GND 1, OUT 2 and tab,
+// IN 3 (Table 5-1). KiCad has no TLV1117LV symbol; AMS1117-3.3 has the same pin order. A
+// 1 µF ceramic output capacitor is required, with > 0.5 µF effective after bias (§8.2.2.1).
+part tlv1117lv33 {
+    symbol "Regulator_Linear:AMS1117-3.3"
+    reference U
+    value "TLV1117LV33"
+    datasheet "https://www.ti.com/lit/ds/symlink/tlv1117lv.pdf"
+    description "1A LDO, 3.3V fixed, SOT-223"
+    manufacturer "Texas Instruments"
+    order mpn="TLV1117LV33DCYR" mouser="595-TLV1117LV33DCYR" digikey="296-28778-1-ND" lcsc=C15578
+
+    pin GND power_in
+    pin OUT power_out
+    pin IN power_in
+
+    // SOT-223-3_TabPin2: the tab is pad 2, the same net as pin 2 (OUT).
+    package sot223 footprint="Package_TO_SOT_SMD:SOT-223-3_TabPin2" {
+        pad GND 1
+        pad OUT 2
+        pad IN 3
+    }
+
+    port in type=power {
+        require net.voltage min="2V" max="5.5V"
+        add net.draw "out.draw + 100µA"
+        line rail pin=IN
+        line gnd pin=GND
+    }
+
+    port out type=power {
+        set net.voltage "3.3V" tolerance="1.5%"
+        assert "draw <= 1A" message="the TLV1117LV is rated for 1A; its loads draw {draw}"
+        line rail pin=OUT
+        line gnd pin=GND
+    }
+}
+
+// SS14: MDD 40 V, 1 A Schottky, SMA. VF <= 0.55 V at 1 A (SS14.pdf p. 1 table); the band marks
+// the cathode, KiCad D_SMA pad 1. Same part and LCSC number as DroidCANBridge's OR diodes.
+part ss14 {
+    symbol "Device:D_Schottky"
+    reference D
+    value SS14
+    description "Schottky diode, 40 V, 1 A, SMA"
+    datasheet "https://www.lcsc.com/datasheet/lcsc_datasheet_2407101109_MDD-Microdiode-Semiconductor-SS14_C2480.pdf"
+    manufacturer "MDD (Microdiode Semiconductor)"
+    order mpn=SS14 lcsc=C2480
+
+    pin K passive
+    pin A passive
+    port a pin=A
+    port b pin=K
+
+    package sma footprint="Diode_SMD:D_SMA" {
+        pad K 1
+        pad A 2
+    }
+}
+
+// SMAJ6.0A: 400 W unidirectional TVS, SMA (DO-214AC), ordered as Diodes Inc. SMAJ6.0A-13-F.
+// VRWM 6.0 V, VBR 6.67-7.37 V at 10 mA, IR <= 800 µA at VRWM, VC 10.3 V at IPP 38.8 A
+// (SMAJ-Diodes.pdf p. 3, SMAJ6.0(C)A row). The band marks the cathode (p. 1), KiCad D_SMA pad 1.
+// Second source: Vishay SMAJ6.0A-E3/61, the same ratings in the same package (SMAJ-Vishay.pdf
+// p. 2; Mouser 625-SMAJ6.0A-E3, DigiKey SMAJ6.0A-E3/61GICT-ND, LCSC C553972). Bourns SMAJ6.0A
+// (SMAJ.pdf p. 2) matches too, but only Mouser stocked it (checked 2026-12-04). Buy by full MPN:
+// a dozen makers sell parts named plain "SMAJ6.0A". Unidirectional, unlike the library's
+// bidirectional `tvs`: it sits after the reverse-polarity switch, so it never sees a reversed
+// input, and it clamps a negative spike at a diode drop. The 6.0 V standoff sits above the 5.25 V
+// maximum input; a 5.0 V part would be below it.
+part smaj6a {
+    symbol "Diode:SMAJ6.0A"
+    reference D
+    value "SMAJ6.0A"
+    datasheet "https://www.diodes.com/assets/Datasheets/SMAJ5.0CA-SMAJ200CA.pdf"
+    description "400W unidirectional TVS, 6.0V standoff, SMA"
+    manufacturer "Diodes Incorporated"
+    order mpn="SMAJ6.0A-13-F" mouser="621-SMAJ6.0A-13-F" digikey="SMAJ6.0A-FDICT-ND" lcsc=C110522
+
+    pin K passive
+    pin A passive
+    port a pin=A
+    port b pin=K
+
+    package sma footprint="Diode_SMD:D_SMA" {
+        pad K 1
+        pad A 2
+    }
+}
+
+// TI TLV75801PDBVR: 500 mA adjustable LDO, SOT-23-5 (DBV), used for the BM83's switched supply.
+// TLV758P.pdf: pins IN 1, GND 2, EN 3, FB 4, OUT 5 (section 4); VIN 1.5-6.0 V; output capacitor
+// 1-220 µF; VFB 0.55 V; EN high >= 1.0 V, low <= 0.3 V; dropout <= 130 mV at 500 mA for outputs
+// above 3.3 V; about 95 Ω from OUT to GND while disabled. The output range is for this board's
+// divider, 47 kΩ / 8.2 kΩ at 1 %, so change it with the divider.
+part tlv75801p {
+    symbol "Regulator_Linear:TLV75801PDBV"
+    reference U
+    value "TLV75801P"
+    datasheet "https://www.ti.com/lit/ds/symlink/tlv758p.pdf"
+    description "500mA adjustable LDO with enable and output discharge, SOT-23-5"
+    manufacturer "Texas Instruments"
+    order mpn="TLV75801PDBVR" mouser="595-TLV75801PDBVR" digikey="296-TLV75801PDBVRCT-ND" lcsc=C2877852
+
+    pin IN power_in
+    pin GND power_in
+    pin EN input required
+    pin FB input
+    pin OUT power_out
+
+    package sot23-5 footprint="Package_TO_SOT_SMD:SOT-23-5" {
+        pad IN 1
+        pad GND 2
+        pad EN 3
+        pad FB 4
+        pad OUT 5
+    }
+
+    port in type=power {
+        require net.voltage min="1.5V" max="6.0V"
+        add net.draw "out.draw + 50µA"
+        line rail pin=IN
+        line gnd pin=GND
+    }
+    port out type=power {
+        set net.voltage min="3.59V" max="3.82V"
+        assert "draw <= 500mA" message="the TLV758P is rated for 500mA; its loads draw {draw}"
+        line rail pin=OUT
+        line gnd pin=GND
+    }
+}
+
+// TI TLV803SDBZR: 2.93 V supply supervisor, open-drain active-low RESET, SOT-23 (DBZ).
+// TLV803.pdf: GND 1, RESET 2, VDD 3 (Figure 6-1; the TLV853 swaps 1 and 2, so buy by full MPN);
+// threshold 2.87-2.99 V falling, 40 mV hysteresis; RESET stays low 120-280 ms after VDD recovers.
+// KiCad's TPS3839DBZ symbol has the same pin order.
+part tlv803s {
+    symbol "Power_Supervisor:TPS3839DBZ"
+    reference U
+    value "TLV803S"
+    datasheet "https://www.ti.com/lit/ds/symlink/tlv803.pdf"
+    description "2.93 V supply supervisor, open-drain active-low reset, 200 ms delay, SOT-23"
+    manufacturer "Texas Instruments"
+    order mpn="TLV803SDBZR" mouser="595-TLV803SDBZR" digikey="296-29196-1-ND" lcsc=C132016
+
+    pin GND power_in
+    pin RESET open_collector symbol="~{RESET}"
+    pin VDD power_in
+
+    package sot23 footprint="Package_TO_SOT_SMD:SOT-23" {
+        pad GND 1
+        pad RESET 2
+        pad VDD 3
+    }
+
+    port vdd type=power {
+        require net.voltage min="1.1V" max="6.0V"
+        add net.draw "15µA"
+        line rail pin=VDD
+        line gnd pin=GND
+    }
+}
+
+// ── ESP32-S3-WROOM-1-N16R8 ──────────────────────────────────────────────────────────────────
+// The library's esp32-s3-wroom-1 (@stackup/micro/esp32s3 at the pinned rev) is the N8R2. This is
+// the same module body and pad map with the N16R8's order data: 16 MB quad flash, 8 MB octal
+// PSRAM, -40 to 65 °C ambient (ESP32-S3-WROOM-1.pdf p. 3 ordering table). IO35-IO37 are wired to
+// the octal PSRAM and are not available (Table 3-1 note b, p. 11), so they are passive pins left
+// out of every peripheral row. VDD_SPI is 3.3 V on this variant, so IO45 must still rest low.
+// Pads checked against Table 3-1: 1 GND, 2 3V3, 3 EN, 4-7 IO4-IO7, 8-11 IO15-IO18, 12 IO8,
+// 13/14 IO19/IO20 (USB D-/D+), 15 IO3, 16 IO46, 17-22 IO9-IO14, 23 IO21, 24/25 IO47/IO48,
+// 26 IO45, 27 IO0, 28-30 IO35-IO37, 31-35 IO38-IO42, 36 RXD0 (IO44), 37 TXD0 (IO43), 38 IO2,
+// 39 IO1, 40 GND, 41 the EPAD (GND). Supply decoupling follows the module's peripheral
+// schematic (p. 41: 22 µF + 0.1 µF on 3V3, EN RC 10 kΩ / 1 µF).
+part esp32-s3-wroom-1-n16r8 {
+    symbol "RF_Module:ESP32-S3-WROOM-1"
+    reference U
+    value "ESP32-S3-WROOM-1-N16R8"
+    datasheet "https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf"
+    description "ESP32-S3 Wi-Fi + Bluetooth LE module, 16 MB quad flash, 8 MB octal PSRAM, PCB antenna"
+    manufacturer "Espressif Systems"
+    order mpn=ESP32-S3-WROOM-1-N16R8 mouser="356-ESP32S3WRM1N16R8" digikey="5407-ESP32-S3-WROOM-1-N16R8CT-ND" lcsc=C2913202
+
+    // Supply
+
+    pin "3V3" power_in
+    pin GND power_in
+
+    // Use the datasheet’s 500 mA supply budget to accommodate radio transmit bursts.
+    port v3v3 type=power {
+        require net.voltage min="3.0V" max="3.6V"
+        add net.draw "500mA"
+        line rail pin="3V3"
+        line gnd pin=GND
+    }
+
+    // Reset and straps
+
+    pin EN input required {
+        role reset active=low pull=none
+        require net.rest not=low
+    }
+    port en pin=EN
+
+    pin IO0 bidirectional once {
+        role strap sampled=reset pull=internal-up \
+            note="boot mode — high is SPI boot, low is download; a GPIO afterwards"
+        require net.rest high
+    }
+    port boot pin=IO0
+
+    pin IO3 bidirectional once {
+        role strap sampled=reset pull=none \
+            note="JTAG source — low selects external pins, high selects USB Serial/JTAG; no external bias required"
+    }
+
+    pin IO45 bidirectional once {
+        role strap sampled=reset pull=internal-down \
+            note="VDD_SPI — low selects 3.3 V; high selects 1.8 V, incompatible with this module's flash"
+        require net.rest not=high
+    }
+
+    pin IO46 bidirectional once {
+        role strap sampled=reset pull=internal-down \
+            note="ROM message control — high with IO0 low is an invalid boot combination; use the internal pull-down"
+        require net.rest not=high
+    }
+
+    // GPIO pins
+
+    pin IO1 bidirectional once
+    pin IO2 bidirectional once
+    pin IO4 bidirectional once
+    pin IO5 bidirectional once
+    pin IO6 bidirectional once
+    pin IO7 bidirectional once
+    pin IO8 bidirectional once
+    pin IO9 bidirectional once
+    pin IO10 bidirectional once
+    pin IO11 bidirectional once
+    pin IO12 bidirectional once
+    pin IO13 bidirectional once
+    pin IO14 bidirectional once
+    pin IO15 bidirectional once
+    pin IO16 bidirectional once
+    pin IO17 bidirectional once
+    pin IO18 bidirectional once
+    pin USB_D- bidirectional once
+    pin USB_D+ bidirectional once
+    pin IO21 bidirectional once
+    // Wired to the octal PSRAM inside the module (Table 3-1 note b): declare them `nc`.
+    pin IO35 passive
+    pin IO36 passive
+    pin IO37 passive
+    pin IO38 bidirectional once
+    pin IO39 bidirectional once
+    pin IO40 bidirectional once
+    pin IO41 bidirectional once
+    pin IO42 bidirectional once
+    pin RXD0 bidirectional once
+    pin TXD0 bidirectional once
+    pin IO47 bidirectional once
+    pin IO48 bidirectional once
+
+    // Fixed USB full-speed pair, shared by ROM USB Serial/JTAG and the OTG PHY.
+    port usb type=usb {
+        line dp pin=USB_D+
+        line dm pin=USB_D-
+    }
+
+    // Grounded thermal pad 41. KiCad’s footprint includes a large pad and nine plated holes,
+    // all numbered 41.
+    package module footprint="RF_Module:ESP32-S3-WROOM-1" {
+        pad GND 1
+        pad "3V3" 2
+        pad EN 3
+        pad IO4 4
+        pad IO5 5
+        pad IO6 6
+        pad IO7 7
+        pad IO15 8
+        pad IO16 9
+        pad IO17 10
+        pad IO18 11
+        pad IO8 12
+        pad USB_D- 13
+        pad USB_D+ 14
+        pad IO3 15
+        pad IO46 16
+        pad IO9 17
+        pad IO10 18
+        pad IO11 19
+        pad IO12 20
+        pad IO13 21
+        pad IO14 22
+        pad IO21 23
+        pad IO47 24
+        pad IO48 25
+        pad IO45 26
+        pad IO0 27
+        pad IO35 28
+        pad IO36 29
+        pad IO37 30
+        pad IO38 31
+        pad IO39 32
+        pad IO40 33
+        pad IO41 34
+        pad IO42 35
+        pad RXD0 36
+        pad TXD0 37
+        pad IO2 38
+        pad IO1 39
+        pad GND 40
+        pad GND 41
+    }
+
+    // Application circuit
+
+    // Bulk capacitance for radio transmit bursts, with local bypassing.
+    block supply {
+        default
+        place bulk Cbulk1 anchor="3V3" node="3V3" rail=v3v3 value="10µF" footprint="Capacitor_SMD:C_0805_2012Metric" \
+            note="bulk for radio transmit bursts (Espressif's 22 µF, as two 10 µF)"
+        place bulk Cbulk2 anchor="3V3" node="3V3" rail=v3v3 value="10µF" footprint="Capacitor_SMD:C_0805_2012Metric" \
+            note="bulk for radio transmit bursts (Espressif's 22 µF, as two 10 µF)"
+        place decouple Cbypass node="3V3" anchor="3V3" rail=v3v3 value="100nF"
+    }
+
+    // EN reset delay: the pull-up and capacitor give a 10 ms time constant. A programming
+    // interface can pulse `en` low.
+    block enable {
+        default
+        place pull-up Ren anchor=EN node=EN rail=v3v3 value="10kΩ" note="enable pull-up to release reset"
+        place filter Cen anchor=EN node=EN rail=v3v3 value="1µF" note="reset-release delay"
+    }
+
+    // Pull IO0 high for SPI boot unless an external connection pulls it low.
+    block boot {
+        default
+        place pull-up Rboot anchor=IO0 node=IO0 rail=v3v3 value="10kΩ" \
+            note="boot strap pull-up — SPI boot unless something pulls it low"
+    }
+
+    // Peripherals
+    //
+    // The GPIO matrix allows most functions on most pins, represented by the `io` rows. UART0
+    // uses the fixed ROM-bootloader and default-console pair in this definition.
+
+    peripheral GPIO gpio {
+        io IO0 IO1 IO2 IO3 IO4 IO5 IO6 IO7 IO8 IO9 IO10 IO11 IO12 IO13 IO14 IO15 IO16 IO17 IO18
+        io IO21 IO38 IO39 IO40 IO41 IO42 IO45 IO46 IO47 IO48 RXD0 TXD0
+    }
+
+    peripheral UART0 uart {
+        tx TXD0
+        rx RXD0
+    }
+
+    // UART1/2 and TWAI use the GPIO matrix. The selected pin pair is recorded by the
+    // placement's peripheral binding; either function can use any exposed GPIO.
+    peripheral UART1 uart {
+        tx IO0 IO1 IO2 IO3 IO4 IO5 IO6 IO7 IO8 IO9 IO10 IO11 IO12 IO13 IO14 IO15 IO16 IO17 IO18 \
+            IO21 IO38 IO39 IO40 IO41 IO42 IO45 IO46 IO47 IO48 RXD0 TXD0
+        rx IO0 IO1 IO2 IO3 IO4 IO5 IO6 IO7 IO8 IO9 IO10 IO11 IO12 IO13 IO14 IO15 IO16 IO17 IO18 \
+            IO21 IO38 IO39 IO40 IO41 IO42 IO45 IO46 IO47 IO48 RXD0 TXD0
+    }
+    peripheral UART2 uart {
+        tx IO0 IO1 IO2 IO3 IO4 IO5 IO6 IO7 IO8 IO9 IO10 IO11 IO12 IO13 IO14 IO15 IO16 IO17 IO18 \
+            IO21 IO38 IO39 IO40 IO41 IO42 IO45 IO46 IO47 IO48 RXD0 TXD0
+        rx IO0 IO1 IO2 IO3 IO4 IO5 IO6 IO7 IO8 IO9 IO10 IO11 IO12 IO13 IO14 IO15 IO16 IO17 IO18 \
+            IO21 IO38 IO39 IO40 IO41 IO42 IO45 IO46 IO47 IO48 RXD0 TXD0
+    }
+    peripheral TWAI can {
+        tx IO0 IO1 IO2 IO3 IO4 IO5 IO6 IO7 IO8 IO9 IO10 IO11 IO12 IO13 IO14 IO15 IO16 IO17 IO18 \
+            IO21 IO38 IO39 IO40 IO41 IO42 IO45 IO46 IO47 IO48 RXD0 TXD0
+        rx IO0 IO1 IO2 IO3 IO4 IO5 IO6 IO7 IO8 IO9 IO10 IO11 IO12 IO13 IO14 IO15 IO16 IO17 IO18 \
+            IO21 IO38 IO39 IO40 IO41 IO42 IO45 IO46 IO47 IO48 RXD0 TXD0
+    }
+
+    // I²C and general-purpose SPI signals use the GPIO matrix.
+    peripheral I2C0 i2c {
+        sda IO0 IO1 IO2 IO3 IO4 IO5 IO6 IO7 IO8 IO9 IO10 IO11 IO12 IO13 IO14 IO15 IO16 IO17 IO18 \
+            IO21 IO38 IO39 IO40 IO41 IO42 IO45 IO46 IO47 IO48 RXD0 TXD0
+        scl IO0 IO1 IO2 IO3 IO4 IO5 IO6 IO7 IO8 IO9 IO10 IO11 IO12 IO13 IO14 IO15 IO16 IO17 IO18 \
+            IO21 IO38 IO39 IO40 IO41 IO42 IO45 IO46 IO47 IO48 RXD0 TXD0
+    }
+    peripheral I2C1 i2c {
+        sda IO0 IO1 IO2 IO3 IO4 IO5 IO6 IO7 IO8 IO9 IO10 IO11 IO12 IO13 IO14 IO15 IO16 IO17 IO18 \
+            IO21 IO38 IO39 IO40 IO41 IO42 IO45 IO46 IO47 IO48 RXD0 TXD0
+        scl IO0 IO1 IO2 IO3 IO4 IO5 IO6 IO7 IO8 IO9 IO10 IO11 IO12 IO13 IO14 IO15 IO16 IO17 IO18 \
+            IO21 IO38 IO39 IO40 IO41 IO42 IO45 IO46 IO47 IO48 RXD0 TXD0
+    }
+    peripheral SPI2 spi {
+        sck IO0 IO1 IO2 IO3 IO4 IO5 IO6 IO7 IO8 IO9 IO10 IO11 IO12 IO13 IO14 IO15 IO16 IO17 IO18 \
+            IO21 IO38 IO39 IO40 IO41 IO42 IO45 IO46 IO47 IO48 RXD0 TXD0
+        mosi IO0 IO1 IO2 IO3 IO4 IO5 IO6 IO7 IO8 IO9 IO10 IO11 IO12 IO13 IO14 IO15 IO16 IO17 IO18 \
+            IO21 IO38 IO39 IO40 IO41 IO42 IO45 IO46 IO47 IO48 RXD0 TXD0
+        miso IO0 IO1 IO2 IO3 IO4 IO5 IO6 IO7 IO8 IO9 IO10 IO11 IO12 IO13 IO14 IO15 IO16 IO17 IO18 \
+            IO21 IO38 IO39 IO40 IO41 IO42 IO45 IO46 IO47 IO48 RXD0 TXD0
+    }
+    peripheral SPI3 spi {
+        sck IO0 IO1 IO2 IO3 IO4 IO5 IO6 IO7 IO8 IO9 IO10 IO11 IO12 IO13 IO14 IO15 IO16 IO17 IO18 \
+            IO21 IO38 IO39 IO40 IO41 IO42 IO45 IO46 IO47 IO48 RXD0 TXD0
+        mosi IO0 IO1 IO2 IO3 IO4 IO5 IO6 IO7 IO8 IO9 IO10 IO11 IO12 IO13 IO14 IO15 IO16 IO17 IO18 \
+            IO21 IO38 IO39 IO40 IO41 IO42 IO45 IO46 IO47 IO48 RXD0 TXD0
+        miso IO0 IO1 IO2 IO3 IO4 IO5 IO6 IO7 IO8 IO9 IO10 IO11 IO12 IO13 IO14 IO15 IO16 IO17 IO18 \
+            IO21 IO38 IO39 IO40 IO41 IO42 IO45 IO46 IO47 IO48 RXD0 TXD0
+    }
+
+    // ADC inputs are fixed: ADC1 uses IO1–IO10 and ADC2 uses IO11–IO20. ADC2 is shared with
+    // Wi-Fi and unavailable while the radio is active. Only ADC1 advertises the capability for
+    // concurrent sampling and radio use.
+    peripheral ADC1 adc {
+        has wifi-safe
+        in IO1 IO2 IO3 IO4 IO5 IO6 IO7 IO8 IO9 IO10
+    }
+    peripheral ADC2 adc {
+        in IO11 IO12 IO13 IO14 IO15 IO16 IO17 IO18
+    }
+}
+
+// ── Bluetooth ───────────────────────────────────────────────────────────────────────────────
+
+// Microchip BM83SM1-00TB: Bluetooth 5 stereo audio module with a PCB antenna, 15 x 32 mm.
+// BM83.pdf (DS70005402H): pins 1-50, Table 2-2 (pp. 13-15); BAT_IN 3.2-4.2 V, absolute maximum
+// 4.3 V (Tables 9-1 and 9-2, p. 58); footprint Figure 8-2 (p. 57), which KiCad's
+// RF_Module:Microchip_BM83 matches on every pad, including ground pads 56 and 57. SYS_PWR and
+// VDD_IO are outputs for the module's own use: do not connect them. VDD_IO is about 3.1-3.3 V.
+// KiCad has no BM83 symbol, so this uses a 50-pin connector symbol. Microchip gives no peak supply
+// current; 150 mA is an allowance for its Class 1 (+10 dBm) transmitter.
+part bm83 {
+    symbol "Connector_Generic:Conn_02x25_Counter_Clockwise"
+    reference U
+    value "BM83SM1-00TB"
+    datasheet "https://ww1.microchip.com/downloads/aemDocuments/documents/WSG/ProductDocuments/DataSheets/BM83-Bluetooth-Stereo-Audio-Module-Data-Sheet-DS70005402.pdf"
+    description "Bluetooth 5 stereo audio module, SBC and AAC, I2S and UART, PCB antenna, Audio Transceiver firmware"
+    manufacturer "Microchip Technology"
+    order mpn="BM83SM1-00TB" mouser="579-BM83SM1-00TB" digikey="150-BM83SM1-00TB-ND" lcsc=C6470840
+
+    pin DR1 input symbol="Pin_1"
+    pin RFS1 bidirectional symbol="Pin_2"
+    pin SCLK1 bidirectional symbol="Pin_3"
+    pin DT1 output symbol="Pin_4"
+    pin MCLK1 output symbol="Pin_5"
+    pin AOHPR output symbol="Pin_6"
+    pin AOHPM output symbol="Pin_7"
+    pin AOHPL output symbol="Pin_8"
+    pin MICN2 input symbol="Pin_9"
+    pin MICP2 input symbol="Pin_10"
+    pin AIR input symbol="Pin_11"
+    pin AIL input symbol="Pin_12"
+    pin MICN1 input symbol="Pin_13"
+    pin MICP1 input symbol="Pin_14"
+    pin MICBIAS power_out symbol="Pin_15"
+    pin GND power_in symbol="Pin_16"
+    pin DMIC_CLK output symbol="Pin_17"
+    pin DMIC1_R input symbol="Pin_18"
+    pin DMIC1_L input symbol="Pin_19"
+    pin P3_2 bidirectional symbol="Pin_20"
+    pin P2_6 bidirectional symbol="Pin_21"
+    pin ADAP_IN passive symbol="Pin_22"
+    pin BAT_IN power_in symbol="Pin_23"
+    pin SYS_PWR passive symbol="Pin_24"
+    pin VDD_IO passive symbol="Pin_25"
+    pin PWR input symbol="Pin_26"
+    pin SK1 input symbol="Pin_27"
+    pin SK2 input symbol="Pin_28"
+    pin UART_RXD bidirectional symbol="Pin_29"
+    pin UART_TXD bidirectional symbol="Pin_30"
+    pin P3_4 bidirectional symbol="Pin_31"
+    pin LED1 passive symbol="Pin_32"
+    pin P0_2 bidirectional symbol="Pin_33"
+    pin LED2 passive symbol="Pin_34"
+    pin P0_6 bidirectional symbol="Pin_35"
+    pin DM bidirectional symbol="Pin_36"
+    pin DP bidirectional symbol="Pin_37"
+    pin P0_3 bidirectional symbol="Pin_38"
+    pin P2_7 bidirectional symbol="Pin_39"
+    pin P0_5 bidirectional symbol="Pin_40"
+    pin P1_6 bidirectional symbol="Pin_41"
+    pin P2_3 bidirectional symbol="Pin_42"
+    pin RST_N input symbol="Pin_43"
+    pin P0_1 bidirectional symbol="Pin_44"
+    pin P0_7 bidirectional symbol="Pin_45"
+    pin P1_2 bidirectional symbol="Pin_46"
+    pin P1_3 bidirectional symbol="Pin_47"
+    pin P3_7 bidirectional symbol="Pin_48"
+    pin P0_0 bidirectional symbol="Pin_49"
+
+    package module footprint="RF_Module:Microchip_BM83" {
+        pad DR1 1
+        pad RFS1 2
+        pad SCLK1 3
+        pad DT1 4
+        pad MCLK1 5
+        pad AOHPR 6
+        pad AOHPM 7
+        pad AOHPL 8
+        pad MICN2 9
+        pad MICP2 10
+        pad AIR 11
+        pad AIL 12
+        pad MICN1 13
+        pad MICP1 14
+        pad MICBIAS 15
+        pad GND 16
+        pad DMIC_CLK 17
+        pad DMIC1_R 18
+        pad DMIC1_L 19
+        pad P3_2 20
+        pad P2_6 21
+        pad ADAP_IN 22
+        pad BAT_IN 23
+        pad SYS_PWR 24
+        pad VDD_IO 25
+        pad PWR 26
+        pad SK1 27
+        pad SK2 28
+        pad UART_RXD 29
+        pad UART_TXD 30
+        pad P3_4 31
+        pad LED1 32
+        pad P0_2 33
+        pad LED2 34
+        pad P0_6 35
+        pad DM 36
+        pad DP 37
+        pad P0_3 38
+        pad P2_7 39
+        pad P0_5 40
+        pad P1_6 41
+        pad P2_3 42
+        pad RST_N 43
+        pad P0_1 44
+        pad P0_7 45
+        pad P1_2 46
+        pad P1_3 47
+        pad P3_7 48
+        pad P0_0 49
+        pad GND 50
+        pad GND 56
+        pad GND 57
+    }
+
+    port bat type=power {
+        require net.voltage min="3.2V" max="4.2V"
+        add net.draw "150mA"
+        line rail pin=BAT_IN
+        line gnd pin=GND
+    }
+}
+
+// ── Audio ───────────────────────────────────────────────────────────────────────────────────
+
+// TI PCM1865DBTR: 4-channel 110 dB audio ADC with differential inputs, TSSOP-30 (DBT).
+// PCM1865.pdf (SLAS831D): pins p. 11; AVDD, DVDD and IOVDD 3.0-3.6 V; inputs 10 kΩ per pin, 2.1 Vrms
+// per pin, biased to AVDD/2 by the chip, so DC blocking capacitors are required (9.3.5) and unused
+// analog pins stay unconnected; AVDD 31 mA, IOVDD 10 mA with four channels (p. 14). MD0 low selects
+// I2C; AD low gives address 0x4A. XI takes 1.8 V only and is OR-ed with SCKI, so it is tied low.
+// Pins carry their differential names. KiCad's PCM1864DBT symbol has the same pinout.
+part pcm1865 {
+    symbol "Audio:PCM1864DBT"
+    reference U
+    value "PCM1865"
+    datasheet "https://www.ti.com/lit/ds/symlink/pcm1865.pdf"
+    description "4-channel 110 dB audio ADC, differential inputs, I2C, I2S and TDM, TSSOP-30"
+    manufacturer "Texas Instruments"
+    order mpn="PCM1865DBTR" mouser="595-PCM1865DBTR" digikey="296-PCM1865DBTRCT-ND" lcsc=C181312
+
+    pin VIN1M input symbol="VINL2/VIN1M"
+    pin VIN2M input symbol="VINR2/VIN2M"
+    pin VIN1P input symbol="VINL1/VIN1P"
+    pin VIN2P input symbol="VINR1/VIN2P"
+    pin MIC_BIAS passive symbol="Mic_Bias"
+    pin VREF passive
+    pin AGND power_in
+    pin AVDD power_in
+    pin XO output
+    pin XI input
+    pin LDO passive
+    pin DGND power_in
+    pin DVDD power_in
+    pin IOVDD power_in
+    pin SCKI input
+    pin LRCK bidirectional
+    pin BCK bidirectional
+    pin DOUT output
+    pin GPIO3 bidirectional symbol="GPIO3/INTC"
+    pin GPIO2 bidirectional symbol="GPIO2/INTB/DMCLK"
+    pin GPIO1 bidirectional symbol="GPIO1/INTA/DMIN"
+    pin GPIO0 bidirectional symbol="MISO/GPIO0/DMIN2"
+    pin SDA bidirectional symbol="MOSI/SDA"
+    pin SCL input symbol="MC/SCL"
+    pin AD input symbol="MS/AD"
+    pin MD0 input
+    pin VIN4M input symbol="VINL4/VIN4M"
+    pin VIN3M input symbol="VINR4/VIN3M"
+    pin VIN4P input symbol="VINL3/VIN4P"
+    pin VIN3P input symbol="VINR3/VIN3P"
+
+    package tssop30 footprint="Package_SO:TSSOP-30_4.4x7.8mm_P0.5mm" {
+        pad VIN1M 1
+        pad VIN2M 2
+        pad VIN1P 3
+        pad VIN2P 4
+        pad MIC_BIAS 5
+        pad VREF 6
+        pad AGND 7
+        pad AVDD 8
+        pad XO 9
+        pad XI 10
+        pad LDO 11
+        pad DGND 12
+        pad DVDD 13
+        pad IOVDD 14
+        pad SCKI 15
+        pad LRCK 16
+        pad BCK 17
+        pad DOUT 18
+        pad GPIO3 19
+        pad GPIO2 20
+        pad GPIO1 21
+        pad GPIO0 22
+        pad SDA 23
+        pad SCL 24
+        pad AD 25
+        pad MD0 26
+        pad VIN4M 27
+        pad VIN3M 28
+        pad VIN4P 29
+        pad VIN3P 30
+    }
+
+    port avdd type=power {
+        require net.voltage min="3.0V" max="3.6V"
+        add net.draw "31mA"
+        line rail pin=AVDD
+        line gnd pin=AGND
+    }
+    port dvdd type=power {
+        require net.voltage min="3.0V" max="3.6V"
+        add net.draw "350µA"
+        line rail pin=DVDD
+        line gnd pin=DGND
+    }
+    port iovdd type=power {
+        require net.voltage min="3.0V" max="3.6V"
+        add net.draw "10mA"
+        line rail pin=IOVDD
+        line gnd pin=DGND
+    }
+}
+
+// Abracon ASFL1-24.576MHZ-EC-T: 24.576 MHz 3.3 V CMOS oscillator, 5.0 x 3.2 mm. ASFL1.pdf: 1
+// tri-state (open or high = running), 2 GND, 3 output, 4 VDD, numbered counter-clockwise from the
+// top view (p. 2); 2.97-3.63 V, 15 mA maximum below 30 MHz (p. 1); 0.01 µF across pins 2 and 4.
+// The project footprint uses Abracon's recommended land pattern (1.7 x 1.5 mm pads); KiCad's
+// 5.0 x 3.2 mm oscillator footprints have the same pitch but smaller pads.
+part asfl1 {
+    symbol "Oscillator:ASE-xxxMHz"
+    reference X
+    value "24.576MHz"
+    datasheet "https://abracon.com/Oscillators/ASFL1.pdf"
+    description "24.576 MHz CMOS oscillator, 3.3 V, 5.0x3.2 mm"
+    manufacturer "Abracon"
+    order mpn="ASFL1-24.576MHZ-EC-T" mouser="815-ASFL1-24.5-EC-T" digikey="300-8253-1-ND" lcsc=C17566269
+
+    pin TRI input symbol="EN"
+    pin GND power_in
+    pin OUT output
+    pin VDD power_in symbol="Vdd"
+
+    package smd5032 footprint="CANtina:Oscillator_Abracon_ASFL1_5.0x3.2mm" {
+        pad TRI 1
+        pad GND 2
+        pad OUT 3
+        pad VDD 4
+    }
+
+    port vdd type=power {
+        require net.voltage min="2.97V" max="3.63V"
+        add net.draw "15mA"
+        line rail pin=VDD
+        line gnd pin=GND
+    }
+}
+
+// TI PCM5102A: 112 dB stereo I2S DAC with a 2.1 Vrms ground-referenced line output, TSSOP-20
+// (PW). SLAS859C (../datasheets/PCM5102A.pdf): pins p. 5; AVDD 3.0-3.46 V, CPVDD and DVDD (3.3 V
+// mode) 3.1-3.46 V, line load 1-10 kΩ (8.3, p. 6); logic VIH 0.7 × DVDD, VIL 0.3 × DVDD, inputs
+// ±10 µA, failsafe Schmitt (p. 7); AVDD/CPVDD 22 mA and DVDD 9 mA at fS = 96 kHz (pp. 9-10).
+// With SCK held low the internal PLL derives the system clock from BCK (9.3.5.3, p. 25). KiCad
+// has no PCM510x symbol.
+part pcm5102a {
+    symbol "Audio:PCM5102A"
+    reference U
+    value "PCM5102A"
+    datasheet "https://www.ti.com/lit/ds/symlink/pcm5102a.pdf"
+    description "112 dB stereo I2S audio DAC, 2.1 Vrms ground-referenced line output, TSSOP-20"
+    manufacturer "Texas Instruments"
+    order mpn="PCM5102APWR" mouser="595-PCM5102APWR" digikey="296-36707-1-ND" lcsc=C107671
+
+    pin CPVDD power_in
+    pin CAPP passive
+    pin CPGND power_in
+    pin CAPM passive
+    pin VNEG passive
+    pin OUTL output
+    pin OUTR output
+    pin AVDD power_in
+    pin AGND power_in
+    pin DEMP input
+    pin FLT input
+    pin SCK input
+    pin BCK input
+    pin DIN input
+    pin LRCK input
+    pin FMT input
+    pin XSMT input
+    pin LDOO passive
+    pin DGND power_in
+    pin DVDD power_in
+
+    package tssop20 footprint="Package_SO:Texas_PW0020A_TSSOP-20_4.4x6.5mm_P0.65mm" {
+        // KiCad ships no PW0020A body; the generic TSSOP-20 is the same JEDEC MO-153 package.
+        model kicad="Package_SO.3dshapes/TSSOP-20_4.4x6.5mm_P0.65mm.step"
+        pad CPVDD 1
+        pad CAPP 2
+        pad CPGND 3
+        pad CAPM 4
+        pad VNEG 5
+        pad OUTL 6
+        pad OUTR 7
+        pad AVDD 8
+        pad AGND 9
+        pad DEMP 10
+        pad FLT 11
+        pad SCK 12
+        pad BCK 13
+        pad DIN 14
+        pad LRCK 15
+        pad FMT 16
+        pad XSMT 17
+        pad LDOO 18
+        pad DGND 19
+        pad DVDD 20
+    }
+
+    // AVDD and CPVDD share the 22 mA figure; it is stated once, on AVDD.
+    port avdd type=power {
+        require net.voltage min="3.0V" max="3.46V"
+        add net.draw "22mA"
+        line rail pin=AVDD
+        line gnd pin=AGND
+    }
+    port cpvdd type=power {
+        require net.voltage min="3.1V" max="3.46V"
+        add net.draw "0mA"   // counted in AVDD's 22 mA
+        line rail pin=CPVDD
+        line gnd pin=CPGND
+    }
+    port dvdd type=power {
+        require net.voltage min="3.1V" max="3.46V"
+        add net.draw "9mA"
+        line rail pin=DVDD
+        line gnd pin=DGND
+    }
+}
+
+// TI DRV632: 2 Vrms DirectPath (ground-referenced) stereo line driver with adjustable gain,
+// 14-pin TSSOP (PW). SLOS681C (../datasheets/DRV632.pdf): pinout and functions p. 4; VDD
+// 3.0-3.6 V (7.3, p. 4); supply current 25 mA max, no load (7.5, p. 5); load ≥ 600 Ω; Mute
+// active low, VIL ≤ 40 % and VIH ≥ 60 % of VDD; UVP has an internal pull-up and is left open
+// when unused (p. 4). Charge pump: 1 µF flying (CP-CN) and 1 µF on VSS (10.2.2.1, p. 13).
+part drv632 {
+    symbol "Amplifier_Audio:DRV632"
+    reference U
+    value DRV632
+    description "2 Vrms ground-referenced stereo line driver, adjustable gain, 3.3 V supply, TSSOP-14"
+    datasheet "https://www.ti.com/lit/ds/symlink/drv632.pdf"
+    manufacturer "Texas Instruments"
+    order mpn="DRV632PWR" mouser="595-DRV632PWR" digikey="296-28191-1-ND" lcsc=C88714
+
+    pin INR_P input symbol="+INR"
+    pin INR_N input symbol="-INR"
+    pin OUTR output
+    pin GND power_in
+    pin MUTE input symbol="~{Mute}"
+    pin VSS power_out
+    pin CN passive
+    pin CP passive
+    pin VDD power_in
+    pin UVP input
+    pin OUTL output
+    pin INL_N input symbol="-INL"
+    pin INL_P input symbol="+INL"
+
+    package tssop14 footprint="Package_SO:TSSOP-14_4.4x5mm_P0.65mm" {
+        pad INR_P 1
+        pad INR_N 2
+        pad OUTR 3
+        pad GND 4
+        pad MUTE 5
+        pad VSS 6
+        pad CN 7
+        pad CP 8
+        pad VDD 9
+        pad GND 10
+        pad UVP 11
+        pad OUTL 12
+        pad INL_N 13
+        pad INL_P 14
+    }
+
+    port vdd type=power {
+        require net.voltage min="3.0V" max="3.6V"
+        add net.draw "25mA"
+        line rail pin=VDD
+        line gnd pin=GND
+    }
+}
+
+// SHOU HAN PJ-327A 5JJ: slim 3.5 mm stereo jack, SMD, 6 x 12.2 x 5.2 mm body with a 2 mm barrel
+// (LCSC C668605). The same jack as the Vocalizer CAN board. Source: SHOU HAN drawing dated
+// 2020-06-24 (../datasheets/PJ-327A.pdf, p. 1). Pins from its schematic and side view: 1 and 2
+// are sleeve contacts (both drawn on the plug body, both nearest the opening); 3 the ring
+// (middle); 4 the tip (at the back); 5 a switch resting on the tip contact, open once a plug is
+// in. Rated 30 V DC, 0.5 A. Pad map (top view, opening up): 1/3/5 right, 2/4 left.
+part pj-327a {
+    symbol "Connector_Audio:AudioJack3_SwitchT"
+    reference J
+    value "PJ-327A"
+    description "3.5 mm stereo audio jack, SMD, right-angle, tip switch, 6 mm wide"
+    datasheet "https://www.lcsc.com/product-detail/C668605.html"
+    manufacturer "SHOU HAN"
+    order mpn="PJ-327A 5JJ" lcsc=C668605
+
+    pin SLEEVE passive symbol="S"
+    pin RING passive symbol="R"
+    pin TIP passive symbol="T"
+    pin TIP_SW passive symbol="TN"
+
+    package smd footprint="CANtina:Jack_3.5mm_SHOUHAN_PJ-327A_SMD" {
+        pad SLEEVE 1
+        pad SLEEVE 2
+        pad RING 3
+        pad TIP 4
+        pad TIP_SW 5
+    }
+}
+
+// ── Connectors, buttons and loose parts ─────────────────────────────────────────────────────
+
+// WAGO 2601-1102: 2-pole lever-actuated Push-in CAGE CLAMP PCB terminal block, 3.5 mm pitch,
+// 10 A / 300 V (UL), 26-14 AWG, wire entry parallel to the board. Two solder pins per pole,
+// 1.2 mm drill (WAGO data sheet, ../datasheets/WAGO-2601.pdf), matching KiCad's footprint
+// (pads 1, 1 and 2, 2; pad 1 square). The project footprint is KiCad's with the WAGO 3D model
+// attached (see ../libraries/3dmodels/README.md).
+part wago-2601-1102 {
+    symbol "Connector:Screw_Terminal_01x02"
+    reference J
+    value "WAGO 2601-1102"
+    description "WAGO 2601 push-in PCB terminal block, 2-pole, 3.5 mm pitch, horizontal entry"
+    datasheet "https://www.wago.com/global/pcb-terminal-blocks-and-pluggable-connectors/pcb-terminal-block/p/2601-1102"
+    manufacturer WAGO
+    order mpn="2601-1102" mouser="1089-2601-1102" digikey="2946-2601-1102-ND" lcsc=C7509568
+
+    pin 1 passive
+    pin 2 passive
+
+    package horizontal footprint="CANtina:WAGO_2601-1102_Horizontal" {
+        pad 1 1
+        pad 2 2
+    }
+}
+
+// JST XH 2.50 mm top-entry through-hole headers, 3, 4 and 6 positions. Pin 1 is marked on the
+// housing. Source: JST XH catalog (../datasheets/JST-XH.pdf). The PunderWorks connector family (DroidPowerSense, DroidCANBridge, the
+// Vocalizer CAN board).
+part jst-xh-3 {
+    symbol "Connector_Generic:Conn_01x03"
+    reference J
+    value "JST XH 3-pin"
+    description "JST XH 2.50 mm three-position polarized, top-entry through-hole header"
+    datasheet "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf"
+    manufacturer JST
+    order mpn="B3B-XH-A(LF)(SN)" mouser="306-B3BXHALFSNP" lcsc=C144394
+
+    pin 1 passive
+    pin 2 passive
+    pin 3 passive
+
+    package vertical footprint="Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical" {
+        pad 1 1
+        pad 2 2
+        pad 3 3
+    }
+}
+
+// Bourns MF-NSMF020X-2: PTC resettable fuse, 1206, Style 2 (freeXpansion), between CAN_GND and
+// GND. The PunderWorks CAN standard leaves this part to each board; this is the same part as
+// DroidCANBridge's and the Vocalizer CAN board's, sized for a 5 V board (DroidPowerSense's 1812
+// part is for the battery rail). Source: ../datasheets/MF-NSMF.pdf: Vmax 30 V, Imax 60 A, Ihold 0.20 A, Itrip 0.40 A,
+// Rmin 0.60 ohm, R1max 3.3 ohm, max time to trip 0.6 s at 1.0 A, tripped dissipation 0.6 W (p. 1);
+// Ihold 0.10 A at 85 °C (p. 3); Style 2 body 3.00-3.40 x 1.40-1.80 mm, recommended pads
+// 1.0 x 1.6 mm, 2.0 mm gap (p. 8). LCSC C210358 (JLCPCB Extended). Non-polarized.
+part ptc-mf-nsmf020x {
+    symbol "Device:Polyfuse"
+    reference F
+    value "MF-NSMF020X-2"
+    description "PTC resettable fuse, 30 V, 60 A max fault, 0.20 A hold, 1206"
+    datasheet "https://www.bourns.com/docs/Product-Datasheets/mf-nsmf.pdf"
+    manufacturer "Bourns"
+    order mpn="MF-NSMF020X-2" lcsc=C210358 mouser="652-MF-NSMF020X-2" digikey="MF-NSMF020X-2CT-ND"
+
+    pin 1 passive
+    pin 2 passive
+    port a pin=1
+    port b pin=2
+
+    package smd-1206 footprint="CANtina:Bourns_MF-NSMF_1206_Style2" {
+        pad 1 1
+        pad 2 2
+    }
+}
+
+// XKB TS-1187A-B-A-B: 5.1 x 5.1 mm SMD tactile switch. Each terminal has two pads (1, 1 and
+// 2, 2) joined inside the switch: drawing terminals A-B and C-D, pads at ±3.0 x ±1.875 mm
+// (XKB drawing TS-1187A-X-X-X, ../datasheets/TS-1187A.pdf; matches the KiCad footprint). The
+// project footprint is KiCad's with the SnapEDA 3D model attached (../libraries/3dmodels/README.md).
+part ts-1187a {
+    symbol "Switch:SW_Push"
+    reference SW
+    value "TS-1187A-B-A-B"
+    description "Tactile switch, SPST-NO, 5.1x5.1 mm SMD, 1.5 mm actuator"
+    datasheet "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_XKB-Connection-TS-1187A-B-A-B_C318884.pdf"
+    manufacturer "XKB Connection"
+    order mpn="TS-1187A-B-A-B" lcsc=C318884
+
+    pin 1 passive
+    pin 2 passive
+    port a pin=1
+    port b pin=2
+
+    package smd footprint="CANtina:XKB_TS-1187A-B-A-B" {
+        pad 1 1
+        pad 2 2
+    }
+}
+
+// Würth 60900213421: 2.54 mm closed-top jumper shunt for the J_VIO level jumpers and J_TERM
+// (the PunderWorks CAN standard's TERM shunt, as on DroidPowerSense).
+part jumper-shunt {
+    symbol "Connector_Generic:Conn_01x02"
+    reference SH
+    value "Jumper shunt for 2.54mm PinHeader"
+    description "2.54 mm pitch 2-position jumper shunt, closed top"
+    manufacturer "Würth Elektronik"
+    order mpn="60900213421" mouser="710-60900213421" digikey="732-2678-ND"
+
+    package shunt footprint="CANtina:BOM_Only_JumperShunt" {
+    }
+}

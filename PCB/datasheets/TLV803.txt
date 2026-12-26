@@ -1,0 +1,1269 @@
+                                                                                                                        TLV803, TLV853, TLV863
+www.ti.com                                                                                                              TLV803,
+                                                                                                     SBVS157E – APRIL 2011 –      TLV853,
+                                                                                                                             REVISED      TLV863
+                                                                                                                                     DECEMBER 2020
+                                                                                                     SBVS157E – APRIL 2011 – REVISED DECEMBER 2020
+
+              TLV8x3 3-Pin Voltage Supervisors with Active-Low, Open-Drain Reset
+
+1 Features                                                                      3 Description
+•    3-Pin SOT23 Package                                                        The TLV8x3 family of supervisory circuits provides
+•    Supply Current: 9 µA (Typical)                                             circuit initialization and timing supervision, primarily
+•    Precision Supply Voltage Monitor:                                          for DSPs and processor-based systems.
+     2.5 V, 3 V, 3.3 V, 5 V                                                     The TLV803, TLV853, and TLV863 are functionally
+•    Power-On Reset Generator with                                              equivalent. The TLV853 and TLV863 provide an
+     Fixed Delay Time of 200 ms                                                 alternate pinout of the TLV803. The newer TLV803E
+•    Pin-for-Pin Compatible with MAX803                                         device is a pin-to-pin alternative to all of these 3.
+•    Temperature Range: –40°C to +125°C                                         During power on, RESET asserts when the supply
+•    Open-Drain, RESET Output                                                   voltage (VDD) exceeds 1.1 V. Thereafter, the
+2 Applications                                                                  supervisory circuit monitors VDD and keeps RESET
+                                                                                active as long as VDD remains below the threshold
+•    Factory Automation                                                         voltage VIT. An internal timer delays the return of the
+•    Portable and Battery-Powered Equipment                                     output to the inactive state (high) to ensure proper
+•    Set-Top Boxes                                                              system reset. The delay time (td(typ) = 200 ms) starts
+•    Servers                                                                    after VDD exceeds the threshold voltage, VIT. When
+•    Appliances                                                                 the supply voltage drops below the VIT threshold
+•    Electricity Meters                                                         voltage, the output is active (low) again. All the
+                                                                                devices in this family have a fixed sense-threshold
+•    Building Automation
+                                                                                voltage (VIT) set by an internal voltage divider.
+                                                                                The product spectrum is designed for supply voltages
+                                                                                of 2.5 V, 3 V, 3.3 V, and 5 V. These devices are
+                                                                                available in a 3-pin SOT-23 package. The TLV803
+                                                                                devices are characterized for operation over a
+                                                                                temperature range of –40°C to +125°C.
+                                                                                                     Device Information (1)
+                                                                                      PART NUMBER              PACKAGE          BODY SIZE (NOM)
+                                                                                    TLV8x3                 SOT-23 (3)          2.92 mm × 1.30 mm
+
+                                                                                (1)     For all available packages, see the package option
+                                                                                        addendum at the end of the data sheet.
+
+
+
+                                                     3.3-V LDO
+                                                                    3.3 V
+                                       5V       IN           OUT
+
+                                                       GND                                           VDD
+
+
+                                                                                               DSP/FPGA/ASIC
+                                                                      VDD
+
+                                                                    TLV803S
+                                                                            RESET            RESET
+                                                                                                     GND
+                                                                      GND
+
+
+
+
+                                                                 Typical Application
+
+
+
+       An© 2020
+Copyright IMPORTANT      NOTICE at the
+                Texas Instruments         end of this data sheet addresses availability, warranty, changes, use in
+                                  Incorporated                                                                     safety-critical
+                                                                                                                Submit  Document   applications,
+                                                                                                                                     Feedback        1
+       intellectual property matters and other important disclaimers. PRODUCTION DATA.
+                                                 Product Folder Links: TLV803 TLV853 TLV863
+TLV803, TLV853, TLV863
+SBVS157E – APRIL 2011 – REVISED DECEMBER 2020                                                                                                                    www.ti.com
+
+
+                                                                        Table of Contents
+1 Features............................................................................1     8.4 Device Functional Modes............................................9
+2 Applications..................................................................... 1     9 Application and Implementation.................................. 10
+3 Description.......................................................................1       9.1 Application Information............................................. 10
+4 Revision History.............................................................. 2          9.2 Typical Application.................................................... 11
+5 Device Comparison......................................................... 4            10 Power Supply Recommendations..............................12
+6 Pin Configuration and Functions...................................4                     11 Layout........................................................................... 13
+  Pin Functions.................................................................... 4       11.1 Layout Guidelines................................................... 13
+7 Specifications.................................................................. 5        11.2 Layout Example...................................................... 13
+  7.1 Absolute Maximum Ratings (1) ................................... 5                  12 Device and Documentation Support..........................14
+  7.2 ESD Ratings............................................................... 5          12.1 Device Support....................................................... 14
+  7.3 Thermal Information....................................................5              12.2 Documentation Support.......................................... 14
+  7.4 Recommended Operating Conditions.........................5                            12.3 Related Links.......................................................... 14
+  7.5 Electrical Characteristics.............................................6              12.4 Support Resources................................................. 14
+  7.6 Switching Characteristics............................................6                12.5 Trademarks............................................................. 15
+  7.7 Typical Characteristics................................................ 7             12.6 Electrostatic Discharge Caution..............................15
+8 Detailed Description........................................................8             12.7 Glossary..................................................................15
+  8.1 Overview..................................................................... 8     13 Mechanical, Packaging, and Orderable
+  8.2 Functional Block Diagram........................................... 8                 Information.................................................................... 15
+  8.3 Feature Description.....................................................8
+
+
+
+4 Revision History
+NOTE: Page numbers for previous revisions may differ from page numbers in the current version.
+Changes from Revision D (November 2020) to Revision E (December 2020)                                            Page
+• Corrected missed VDD change from 7 to 6.5 in Absolute Maximum Ratings in note 2......................................5
+
+Changes from Revision C (September 2015) to Revision D (November 2020)                                                                Page
+• Updated the numbering format for tables, figures, and cross-references throughout the document..................1
+• Added new sentence regarding TLV803E to Description section.......................................................................1
+• Changed VDD from 7 to 6.5 in Absolute Maximum Ratings ..............................................................................5
+• Changed VOL@ 500μA from 0.2 to 0.3 in Electrical Characteristics ..................................................................6
+• Changed IOH from 100 nA to 350 nA in Electrical Characteristics ..................................................................... 6
+• Changed tw from 1 to 10 μs in Switching Characteristics .................................................................................. 6
+• Deleted figure Minimum Pulse Duration At VDD vs Overdrive Voltage in Typical Characteristics.......................7
+• Changed figure from Pulse Duration to VOL, IOL in the Typical Application Section......................................... 12
+
+Changes from Revision B (August 2011) to Revision C (September 2015)                                                                                          Page
+• Added TLV853 device to data sheet ..................................................................................................................1
+• Changed device part numbers shown on page header to show single TLV803 device instead of lettered-
+  device versions................................................................................................................................................... 1
+• Added Device Information and ESD Ratings tables........................................................................................... 1
+• Added Detailed Description, Application and Implementation, Power-Supply Recommendations, Layout,
+  Device and Documentation Support, and Mechanical, Packaging, and Orderable Information sections...........1
+• Changed Applications section bullets ................................................................................................................ 1
+• Deleted pinouts from front page and moved to Pin Configurations and Functions section................................ 1
+• Changed "free-air temperature" to "junction temperature" in Absolute Maximum Ratings condition statement ..
+  5
+• Deleted Soldering temperature from Absolute Maximum Ratings table ............................................................ 5
+• Changed Thermal Information table; updated thermal resistance values for all parameters ............................ 5
+• Changed "free-air temperature" to "junction temperature" in Electrical Characteristics condition statement .... 6
+
+
+2       Submit Document Feedback                                                                                            Copyright © 2020 Texas Instruments Incorporated
+
+                                                            Product Folder Links: TLV803 TLV853 TLV863
+                                                                                                                         TLV803, TLV853, TLV863
+www.ti.com                                                                                         SBVS157E – APRIL 2011 – REVISED DECEMBER 2020
+
+•    Changed temperature noted in Switching Characteristics condition statement .................................................6
+
+Changes from Revision A (June 2011) to Revision B (August 2011)                                                                                  Page
+• Added new paragraph regarding TLV863 to Description section....................................................................... 1
+• Added TLV863 pinout to front page.................................................................................................................... 1
+• Added TLV863 to Thermal Information...............................................................................................................5
+• Added TLV863M to Negative-Going Input Threshold Voltage parameter...........................................................6
+• Added TLV863M to Hysteresis parameter..........................................................................................................6
+• Added TLV863 to Functional Block Diagram...................................................................................................... 8
+
+
+
+
+Copyright © 2020 Texas Instruments Incorporated                                                                      Submit Document Feedback               3
+                                                   Product Folder Links: TLV803 TLV853 TLV863
+TLV803, TLV853, TLV863
+SBVS157E – APRIL 2011 – REVISED DECEMBER 2020                                                                                       www.ti.com
+
+
+5 Device Comparison
+                                                 Table 5-1. Device Threshold Options
+                                                   DEVICE                   THRESHOLD VOLTAGE
+                                                   TLV803Z                            2.25 V
+                                                  TLV803R                             2.64 V
+                                                  TLV803S                             2.93 V
+                                                  TLV803M                             4.38 V
+                                                  TLV853M                             4.38 V
+                                                  TLV863M                             4.38 V
+
+
+                                                 Table 5-2. Device Family Comparison
+                                                   DEVICE                          FUNCTION
+                                                   TLV803                  Open-Drain, RESET Output
+                                                   TLV809                   Push-Pull, RESET Output
+                                                   TLV810                   Push-Pull, RESET Output
+
+
+6 Pin Configuration and Functions
+
+                        GND        1                                                        RESET        1
+
+
+                                         3       VDD                                                            3      VDD
+
+
+                     RESET         2                                                           GND       2
+
+
+               Figure 6-1. TLV803: DBZ Package                                       Figure 6-2. TLV853: DBZ Package
+                         3-Pin SOT-23                                                          3-Pin SOT-23
+                            Top View                                                              Top View
+
+
+                                                        RESET       1
+
+
+                                                                            3      GND
+
+
+                                                            VDD     2
+
+
+                                                  Figure 6-3. TLV863: DBZ Package
+                                                            3-Pin SOT-23
+                                                               Top View
+
+Pin Functions
+                          PIN
+                                                          I/O                                   DESCRIPTION
+     NAME        TLV803         TLV853   TLV863
+    GND             1             2          3            —       Ground pin.
+                                                                  RESET is an open-drain output that is driven to a low impedance state
+                                                                  when RESET is asserted. RESET remains low (asserted) for the delay time
+    RESET           2             1          1              O
+                                                                  (td) after VDD exceeds VIT–. Use a 10-kΩ to 1-MΩ pullup resistor on this pin.
+                                                                  The pullup voltage is not limited by VDD.
+                                                                  Supply voltage pin. It is good analog design practice to place a 0.1-µF
+    VDD             3             3          2              I
+                                                                  ceramic capacitor close to this pin.
+
+
+
+
+4         Submit Document Feedback                                                                   Copyright © 2020 Texas Instruments Incorporated
+
+                                                  Product Folder Links: TLV803 TLV853 TLV863
+                                                                                                                 TLV803, TLV853, TLV863
+www.ti.com                                                                                  SBVS157E – APRIL 2011 – REVISED DECEMBER 2020
+
+
+7 Specifications
+7.1 Absolute Maximum Ratings (1)
+over operating junction temperature range (unless otherwise noted)
+                                                                                                  MIN             MAX               UNIT
+                              VDD(2)                                                                0                6.5
+ Voltage                                                                                                                                 V
+                              All other pins(2)                                                   –0.3               +6.5
+                              Maximum low output current, IOL                                                          5
+                              Maximum high output current, IOH                                                       –5
+ Current                                                                                                                                mA
+                              Input clamp current, IIK (VI < 0 or VI > VDD)                                          ±20
+                              Output clamp current, IOK (VO < 0 or VO > VDD)                                         ±20
+                              Operating junction temperature range, TJ                            –40                125
+ Temperature                                                                                                                            °C
+                              Storage temperature range, Tstg                                     –65                150
+
+(1)     Stresses beyond those listed under Absolute Maximum Ratings may cause permanent damage to the device. These are stress ratings
+        only, and functional operation of the device at these or any other conditions beyond those indicated under Recommended Operating
+        Conditions is not implied. Exposure to absolute-maximum-rated conditions for extended periods may affect device reliability.
+(2)     All voltage values are with respect to GND. For reliable operation the device should not be operated at 6.5 V for more than t = 1000h
+        continuously
+
+7.2 ESD Ratings
+                                                                                                                       VALUE            UNIT
+
+              Electrostatic            Human-body model (HBM), per ANSI/ESDA/JEDEC JS-001(1)                           ±2000
+ V(ESD)                                                                                                                                   V
+              discharge                Charged-device model (CDM), per JEDEC specification JESD22-C101(2)                  ±500
+
+(1)     JEDEC document JEP155 states that 500-V HBM allows safe manufacturing with a standard ESD control process.
+(2)     JEDEC document JEP157 states that 250-V CDM allows safe manufacturing with a standard ESD control process.
+
+7.3 Thermal Information
+                                                                                                              TLV8x3
+                                              THERMAL METRIC(1)                                            DBZ (SOT-23)             UNITS
+                                                                                                               3 PINS
+ RθJA              Junction-to-ambient thermal resistance                                                       328.5                   °C/W
+ RθJC(top)         Junction-to-case (top) thermal resistance                                                    135.4                   °C/W
+ RθJB              Junction-to-board thermal resistance                                                         58.3                    °C/W
+ ψJT               Junction-to-top characterization parameter                                                    5.2                    °C/W
+ ψJB               Junction-to-board characterization parameter                                                 59.6                    °C/W
+ RθJC(bot)         Junction-to-case (bottom) thermal resistance                                                 N/A                     °C/W
+
+(1)     For more information about traditional and new thermal metrics, see the IC Package Thermal Metrics application report, SPRA953.
+
+7.4 Recommended Operating Conditions
+at specified temperature range (unless otherwise noted)
+                                                                                                              MIN                 MAX     UNIT
+ VDD         Supply voltage                                                                                    1.1                  6         V
+ TJ          Operating junction temperature                                                                   –40                 125        °C
+
+
+
+
+Copyright © 2020 Texas Instruments Incorporated                                                             Submit Document Feedback              5
+                                                    Product Folder Links: TLV803 TLV853 TLV863
+TLV803, TLV853, TLV863
+SBVS157E – APRIL 2011 – REVISED DECEMBER 2020                                                                                            www.ti.com
+
+7.5 Electrical Characteristics
+over recommended operating junction temperature range (unless otherwise noted)
+                           PARAMETER                                      TEST CONDITIONS                       MIN        TYP        MAX     UNIT
+                                                              VDD = 2 V to 6 V, IOL = 500 µA                                            0.3
+    VOL       Low-level output voltage                        VDD = 3.3 V, IOL = 2 mA                                                   0.4     V
+                                                              VDD = 6 V, IOL = 4 mA                                                     0.4
+              Power-up reset voltage(1)                       IOL = 50 µA, VOL < 0.2 V                           1.1                            V
+                                                 TLV803Z                                                       2.20        2.25        2.30
+
+              Negative-going input               TLV803R                                                       2.58        2.64        2.70
+    VIT–                                                      TJ = – 40°C to +125°C                                                             V
+              threshold voltage(2)               TLV803S                                                       2.87        2.93        2.99
+                                                 TLV8x3M                                                       4.28        4.38        4.48
+                                                 TLV803Z                                                                     30
+                                                 TLV803R                                                                     35
+    Vhys      Hysteresis                                      TJ = 25°C, IOL = 50 µA                                                           mV
+                                                 TLV803S                                                                     40
+                                                 TLV8x3M                                                                     60
+                                                              VDD = 2 V, output unconnected                                    9         15
+    IDD       Supply current                                                                                                                    µA
+                                                              VDD = 6 V, output unconnected                                  20          30
+    IOH       Output leakage current                          VDD = 6 V                                                                 350     nA
+
+(1)        The lowest supply voltage at which RESET becomes valid. tr,VDD ≤ 66.7 V/ms.
+(2)        To ensure best stability of the threshold voltage, place a bypass capacitor (0.1-µF ceramic) near the supply terminals.
+
+7.6 Switching Characteristics
+over operating temperature range (unless otherwise noted)
+                        PARAMETER                                       TEST CONDITIONS                        MIN        TYP        MAX      UNIT
+    tw          Pulse duration at VDD                      VDD = 1.08 VIT– to 0.92 VIT–                                     10                 µs
+    td          Delay time                                 VDD ≥ VIT– + 0.2 V; see Timing Diagram              120         200        280      ms
+
+                                           VDD
+
+
+                                          VIT-
+
+
+
+                                         1.1 V
+                                                                                                                  t
+
+
+                                        RESET
+
+                                            1
+
+
+
+
+                                            0                                                                     t
+                                                      td           td
+
+
+                                                                  For VDD < 1.1 V Undefined
+                                                                  Behavior of RESET Output
+
+                                                           Figure 7-1. Timing Diagram
+
+
+
+
+6          Submit Document Feedback                                                                       Copyright © 2020 Texas Instruments Incorporated
+
+                                                     Product Folder Links: TLV803 TLV853 TLV863
+                                                                                                                                                                    TLV803, TLV853, TLV863
+www.ti.com                                                                                                                               SBVS157E – APRIL 2011 – REVISED DECEMBER 2020
+
+
+7.7 Typical Characteristics
+at TJ = 25°C, VIT– = 4.38 V, and VDD = 5.0 V (unless otherwise noted)
+
+                           1.2                                                                                             25
+                                       +125°C                                                                                          +125°C
+                            1          +85°C                                                                                           +85°C
+                                       +25°C                                                                               20          +25°C
+                                       0°C                                                                                             0°C
+                           0.8         -40°C                                                                                           -40°C
+                                                                                                                           15
+           VOL (V)         0.6                                                                                  IDD (mA)
+                                                                                                                           10
+                           0.4
+
+                                                                                                                            5
+                           0.2
+                                                                                       VDD = 2.5 V
+                            0                                                                                               0
+                                  0        1         2                 3               4             5                           0       1           2         3         4        5         6
+                                                         IOL (mA)                                                                                            VDD (V)
+
+  Figure 7-2. Low-Level Output Voltage vs Low-Level                                                              Figure 7-3. Supply Current vs Supply Voltage
+                   Output Current
+                          1.001                                                                                            220
+                                                                                                                                                                                  TLV803M
+                             1                                                                                             210                                                    TLV803Z
+
+
+
+
+    Normalized VIT- (V)
+                          0.999
+                                                                                                                           200
+                          0.998
+                                                                                                             td (ms)       190
+                          0.997
+                                                                                                                           180
+                          0.996
+
+                          0.995                                                                                            170
+
+                          0.994                                                                                            160
+                                  -40 -25 -10   5   20 35 50 65                   80    95    110 125                            -40 -25 -10    5        20 35 50 65         80   95   110 125
+                                                     Temperature (°C)                                                                                     Temperature (°C)
+        Figure 7-4. Normalized to 25°C Negative-Going                                                                       Figure 7-5. Delay Time vs Temperature
+           Input Threshold Voltage vs Temperature
+                                                                       0.8
+                                                                                 RESET Pulled Up to VDD                                  +125°C
+                                                                       0.7       with 22.1-kW Resistor                                   +85°C
+                                                                                                                                         +25°C
+                                                                       0.6
+                                                                                                                                         0°C
+                                                                       0.5                                                               -40°C
+
+                                                             VOL (V)   0.4
+
+                                                                       0.3
+
+                                                                       0.2
+
+                                                                       0.1
+
+                                                                        0
+                                                                             0         0.25      0.5       0.75                  1     1.25         1.5
+                                                                                                          VDD (V)
+
+                                                Figure 7-6. Power-Up Low-Level Output Voltage vs Supply Voltage
+
+
+
+
+Copyright © 2020 Texas Instruments Incorporated                                                                                                                Submit Document Feedback          7
+                                                                             Product Folder Links: TLV803 TLV853 TLV863
+TLV803, TLV853, TLV863
+SBVS157E – APRIL 2011 – REVISED DECEMBER 2020                                                                                 www.ti.com
+
+
+8 Detailed Description
+8.1 Overview
+The TLV803 family of supervisory circuits provides circuit initialization and timing supervision. The TLV853 and
+TLV863 are both functionally equivalent to the TLV803. These devices output a logic low whenever VDD drops
+below the negative-going threshold voltage (VIT–). The output, RESET, remains low for approximately 200 ms
+after the VDD voltage exceeds the positive-going threshold voltage (VIT– + Vhys). These devices are designed to
+ignore fast transients on the VDD pin.
+8.2 Functional Block Diagram
+
+                            TLV8x3
+
+                                     R1
+                                                            _                      Reset                     RESET
+                   VDD                                                             Logic
+                                                                                     +
+                                                            +                      Timer
+                                                R2
+
+
+                   GND
+
+
+
+
+                                                                                  Oscillator
+                                                 Reference
+                                                  Voltage
+                                                 of 1.137 V
+
+
+
+
+8.3 Feature Description
+8.3.1 VDD Transient Rejection
+The TLV803 has built-in rejection of fast transients on the VDD pin. The rejection of transients depends on both
+the duration and the amplitude of the transient. The amplitude of the transient is measured from the bottom of
+the transient to the negative threshold voltage of the TLV803, as shown in Figure 8-1.
+                                          VDD
+
+                                                     VIT-
+
+                                                                                Transient
+                                                                                Amplitude
+
+
+
+                                                                tw   Duration
+
+
+                                      Figure 8-1. Voltage Transient Measurement
+
+The TLV803 does not respond to transients that are fast duration/low amplitude or long duration/small amplitude.
+Transients meeting or longer than the tw specified in the switching characteristics section triggers a reset.
+
+
+
+
+8     Submit Document Feedback                                                                 Copyright © 2020 Texas Instruments Incorporated
+
+                                          Product Folder Links: TLV803 TLV853 TLV863
+                                                                                                                    TLV803, TLV853, TLV863
+www.ti.com                                                                                        SBVS157E – APRIL 2011 – REVISED DECEMBER 2020
+
+
+8.3.2 Reset During Power Up and Power Down
+The TLV803 output is valid when VDD is greater than 1.1 V. When VDD is less than 1.1 V, the output transistor
+turns off and becomes high impedance. The voltage on the RESET pin rises to the voltage level connected to
+the pull-up resistor. Figure 8-2 shows a typical waveform for power-up, assuming the RESET pin has a pull-up
+resistor connected to the VDD pin.
+
+                                                                            VIT- + VHYS
+                                                  VDD
+
+                                                         1.1 V
+
+
+
+
+                                                                                   td
+
+                                             RESET
+
+
+                                                                             Valid Output
+
+
+                                                        Figure 8-2. Power-Up Response
+
+8.3.3 Bidirectional Reset Pins
+Some microcontrollers have bidirectional reset pins that act as both inputs and outputs. In a situation where the
+TLV803 is pulling the RESET line low while the microcontroller is trying the force the RESET line high, a series
+resistor should be placed between the output of the TLV803 and the RESET pin of the microcontroller to protect
+against excessive current flow. Figure 8-3 shows the connection of the TLV803 to a microcontroller using a
+series resistor to drive a bidirectional RESET line.
+                                                          3.3 V
+                                                                                                 VCC
+                                                         VDD                              Microprocessor
+                                                                          100 kW
+                                                   TLV803S                 47 kW RST
+                                                                  RESET
+
+
+
+
+                                                        GND
+
+
+
+                                         Figure 8-3. Connection To Bidirectional Reset Pin
+
+8.4 Device Functional Modes
+8.4.1 Normal Operation (VDD > Power-Up Reset Voltage)
+When the voltage on VDD is greater than 1.1 V, the RESET signal asserts when VDD is less than VIT– and
+deasserts when VDD is greater thanVIT–.
+8.4.2 Power On Reset (VDD < Power-Up Reset Voltage)
+When the voltage on VDD is lower than the required voltage to internally pull the asserted output to GND
+(power-up reset voltage), both outputs are in a high-impedance state.
+
+
+
+
+Copyright © 2020 Texas Instruments Incorporated                                                                 Submit Document Feedback          9
+                                                   Product Folder Links: TLV803 TLV853 TLV863
+TLV803, TLV853, TLV863
+SBVS157E – APRIL 2011 – REVISED DECEMBER 2020                                                                                  www.ti.com
+
+
+9 Application and Implementation
+                                                                 Note
+      Information in the following applications sections is not part of the TI component specification, and TI
+      does not warrant its accuracy or completeness. TI’s customers are responsible for determining
+      suitability of components for their purposes, as well as validating and testing their design
+      implementation to confirm system functionality.
+
+9.1 Application Information
+9.1.1 Monitoring Multiple Supplies
+Because the TLV803 has an open-drain output, multiple TLV803 outputs can be directly tied together to form a
+logical OR-ing function for the RESET line. Only one pull-up resistor is required for this configuration. Figure 9-1
+shows two TLV803s connected together to provide monitoring of a 3.3-V power rail and a 5.0-V power rail. A
+reset is generated if either power rail falls below the threshold voltage of its corresponding TLV803.
+                                         5.0 V                                        3.3 V
+
+
+
+                                    0.1 mF
+                                                         VDD       100 kW       VIO   VCORE
+
+                                                       TLV803M                 Microprocessor
+
+                                                          RESET                RST
+
+
+                                                         GND
+
+                                         3.3 V
+
+
+
+                                    0.1 mF
+                                                         VDD
+                                                       TLV803S
+
+                                                          RESET
+
+
+                                                         GND
+
+
+
+
+                                     Figure 9-1. Multiple Voltage Rail Monitoring
+
+9.1.2 Output Level Shifting
+The RESET output of the TLV803 can be pulled to a maximum voltage of 6 V and can be pulled higher in voltage
+than VDD. It is useful to provide level shifting of the output for cases where the monitored voltage is less than the
+useful logic levels of the load. Figure 9-2 shows the TLV803Z used to monitor a 2.5-V power rail, with a logic
+RESET input to a microprocessor that is connected to 5.0 V and has 5.0-V logic levels.
+
+
+
+
+10    Submit Document Feedback                                                                  Copyright © 2020 Texas Instruments Incorporated
+
+                                             Product Folder Links: TLV803 TLV853 TLV863
+                                                                                                                  TLV803, TLV853, TLV863
+www.ti.com                                                                                      SBVS157E – APRIL 2011 – REVISED DECEMBER 2020
+
+                                                   2.5 V                                       5.0 V
+
+
+
+                                            0.1 mF
+                                                                     VDD
+                                                                                 10 kW
+                                                                   TLV803Z               Microprocessor
+
+                                                                      RESET              RST
+
+
+                                                                     GND
+
+
+
+
+                                                  Figure 9-2. Output Voltage Level Shifting
+
+9.2 Typical Application
+Figure 9-3 shows TLV803S being used to monitor the supply rail for a DSP, FPGA, or ASIC.
+
+                                                       3.3-V LDO
+                                                                     3.3 V
+                                      5V          IN           OUT
+
+                                                         GND                                      VDD
+
+
+                                                                                           DSP/FPGA/ASIC
+                                                                           VDD
+
+                                                                     TLV803S
+                                                                             RESET       RESET
+                                                                                                  GND
+                                                                       GND
+
+
+
+
+                                                         Figure 9-3. Typical Application
+
+9.2.1 Design Requirements
+This design calls for a 3.3-V rail to be monitored. The design resets if the supply rail falls below 2.93 V. The
+output must satisfy 3.3-V CMOS logic.
+9.2.2 Detailed Design Procedure
+Select the TLV803S to satisfy the voltage threshold requirement.
+Place a pullup resistor on RESET to VDD in order to satisfy the output logic requirement.
+
+
+
+
+Copyright © 2020 Texas Instruments Incorporated                                                               Submit Document Feedback      11
+                                                       Product Folder Links: TLV803 TLV853 TLV863
+TLV803, TLV853, TLV863
+SBVS157E – APRIL 2011 – REVISED DECEMBER 2020                                                                                          www.ti.com
+
+9.2.3 Application Curves
+                                              1.2
+                                                         +125°C
+                                               1         +85°C
+                                                         +25°C
+                                                         0°C
+                                              0.8        -40°C
+
+                                    VOL (V)   0.6
+
+
+                                              0.4
+
+
+                                              0.2
+                                                                                          VDD = 2.5 V
+                                               0
+                                                    0        1         2              3   4             5
+                                                                           IOL (mA)
+
+                       Figure 9-4. Low-Level Output Voltage vs Low-Level Output Current
+
+10 Power Supply Recommendations
+These devices are designed to operate from an input voltage supply range between 1.1 V and 6 V.
+
+
+
+
+12    Submit Document Feedback                                                                          Copyright © 2020 Texas Instruments Incorporated
+
+                                                    Product Folder Links: TLV803 TLV853 TLV863
+                                                                                                             TLV803, TLV853, TLV863
+www.ti.com                                                                                 SBVS157E – APRIL 2011 – REVISED DECEMBER 2020
+
+
+11 Layout
+11.1 Layout Guidelines
+Place the CIN decoupling capacitor close to the device.
+11.2 Layout Example
+                                                                     RPU
+
+
+
+                                                   VDD                             RESET
+
+
+
+                                                   CIN               TLV803
+
+
+
+
+                                                                                 GND Plane
+
+
+                                            Figure 11-1. Layout Example (DBZ Package)
+
+
+
+
+Copyright © 2020 Texas Instruments Incorporated                                                          Submit Document Feedback      13
+                                                  Product Folder Links: TLV803 TLV853 TLV863
+TLV803, TLV853, TLV863
+SBVS157E – APRIL 2011 – REVISED DECEMBER 2020                                                                         www.ti.com
+
+
+12 Device and Documentation Support
+12.1 Device Support
+12.1.1 Development Support
+12.1.1.1 Evaluation Modules
+An evaluation module (EVM) is available to assist in the initial circuit performance evaluation using the TLV803.
+The TLV803SEVM-019 evaluation module (and related user guide) can be requested at the Texas Instruments
+website through the product folders or purchased directly from the TI eStore.
+12.1.1.2 Spice Models
+Computer simulation of circuit performance using SPICE is often useful when analyzing the performance of
+analog circuits and systems. SPICE models for the TLV803, TLV853, and TLV863 are available through the
+respective device product folders under Tools & Software.
+12.2 Documentation Support
+12.2.1 Related Documentation
+•    TLV803SEVM-019 User's Guide. Literature number SLVU461.
+12.3 Related Links
+Table 12-1 lists quick access links. Categories include technical documents, support and community resources,
+tools and software, and quick access to sample or buy.
+                                                  Table 12-1. Related Links
+                                                                   TECHNICAL            TOOLS &                SUPPORT &
+       PARTS          PRODUCT FOLDER            SAMPLE & BUY
+                                                                   DOCUMENTS           SOFTWARE                COMMUNITY
+       TLV803              Click here             Click here         Click here        Click here                Click here
+       TLV853              Click here             Click here         Click here        Click here                Click here
+       TLV863              Click here             Click here         Click here        Click here                Click here
+
+
+12.4 Support Resources
+TI E2E™ support forums are an engineer's go-to source for fast, verified answers and design help — straight
+from the experts. Search existing answers or ask your own question to get the quick design help you need.
+Linked content is provided "AS IS" by the respective contributors. They do not constitute TI specifications and do
+not necessarily reflect TI's views; see TI's Terms of Use.
+
+
+
+
+14    Submit Document Feedback                                                         Copyright © 2020 Texas Instruments Incorporated
+
+                                          Product Folder Links: TLV803 TLV853 TLV863
+                                                                                                               TLV803, TLV853, TLV863
+www.ti.com                                                                                 SBVS157E – APRIL 2011 – REVISED DECEMBER 2020
+
+
+12.5 Trademarks
+TI E2E™ is a trademark of Texas Instruments.
+All trademarks are the property of their respective owners.
+12.6 Electrostatic Discharge Caution
+                    This integrated circuit can be damaged by ESD. Texas Instruments recommends that all integrated circuits be handled
+                    with appropriate precautions. Failure to observe proper handling and installation procedures can cause damage.
+                    ESD damage can range from subtle performance degradation to complete device failure. Precision integrated circuits may
+                    be more susceptible to damage because very small parametric changes could cause the device not to meet its published
+                    specifications.
+
+
+12.7 Glossary
+ TI Glossary              This glossary lists and explains terms, acronyms, and definitions.
+
+13 Mechanical, Packaging, and Orderable Information
+The following pages include mechanical, packaging, and orderable information. This information is the most
+current data available for the designated devices. This data is subject to change without notice and revision of
+this document. For browser-based versions of this data sheet, refer to the left-hand navigation.
+
+
+
+
+Copyright © 2020 Texas Instruments Incorporated                                                            Submit Document Feedback          15
+                                                  Product Folder Links: TLV803 TLV853 TLV863
+                                                                                                                                PACKAGE OPTION ADDENDUM
+
+  www.ti.com                                                                                                                                                  29-Nov-2026
+
+
+
+
+PACKAGING INFORMATION
+
+ Orderable part number   Status   Material type   Package | Pins     Package qty | Carrier   RoHS      Lead finish/       MSL rating/       Op temp (°C)   Part marking
+                           (1)         (2)                                                    (3)      Ball material      Peak reflow                           (6)
+                                                                                                            (4)                (5)
+
+      TLV803MDBZR        Active    Production     SOT-23 (DBZ) | 3    3000 | LARGE T&R        Yes      NIPDAU | SN     Level-1-260C-UNLIM    -40 to 125       VOUQ
+                                                                                                       | NIPDAUAG
+    TLV803MDBZR.A        Active    Production     SOT-23 (DBZ) | 3    3000 | LARGE T&R        Yes        NIPDAU        Level-1-260C-UNLIM    -40 to 125       VOUQ
+      TLV803MDBZT        Active    Production     SOT-23 (DBZ) | 3     250 | SMALL T&R        Yes      NIPDAU | SN     Level-1-260C-UNLIM    -40 to 125       VOUQ
+                                                                                                       | NIPDAUAG
+     TLV803MDBZT.A       Active    Production     SOT-23 (DBZ) | 3     250 | SMALL T&R        Yes        NIPDAU        Level-1-260C-UNLIM    -40 to 125       VOUQ
+      TLV803RDBZR        Active    Production     SOT-23 (DBZ) | 3    3000 | LARGE T&R        Yes      NIPDAU | SN     Level-1-260C-UNLIM    -40 to 125       VOSQ
+                                                                                                       | NIPDAUAG
+     TLV803RDBZR.A       Active    Production     SOT-23 (DBZ) | 3    3000 | LARGE T&R        Yes        NIPDAU        Level-1-260C-UNLIM    -40 to 125       VOSQ
+    TLV803RDBZRG4        Active    Production     SOT-23 (DBZ) | 3    3000 | LARGE T&R        Yes        NIPDAU        Level-1-260C-UNLIM    -40 to 125       VOSQ
+   TLV803RDBZRG4.A       Active    Production     SOT-23 (DBZ) | 3    3000 | LARGE T&R        Yes        NIPDAU        Level-1-260C-UNLIM    -40 to 125       VOSQ
+      TLV803RDBZT        Active    Production     SOT-23 (DBZ) | 3     250 | SMALL T&R        Yes      NIPDAU | SN     Level-1-260C-UNLIM    -40 to 125       VOSQ
+                                                                                                       | NIPDAUAG
+     TLV803RDBZT.A       Active    Production     SOT-23 (DBZ) | 3     250 | SMALL T&R        Yes        NIPDAU        Level-1-260C-UNLIM    -40 to 125       VOSQ
+      TLV803SDBZR        Active    Production     SOT-23 (DBZ) | 3    3000 | LARGE T&R        Yes      NIPDAU | SN     Level-1-260C-UNLIM    -40 to 125       VOTQ
+                                                                                                       | NIPDAUAG
+     TLV803SDBZR.A       Active    Production     SOT-23 (DBZ) | 3    3000 | LARGE T&R        Yes        NIPDAU        Level-1-260C-UNLIM    -40 to 125       VOTQ
+    TLV803SDBZRG4        Active    Production     SOT-23 (DBZ) | 3    3000 | LARGE T&R        Yes        NIPDAU        Level-1-260C-UNLIM    -40 to 125       VOTQ
+   TLV803SDBZRG4.A       Active    Production     SOT-23 (DBZ) | 3    3000 | LARGE T&R        Yes        NIPDAU        Level-1-260C-UNLIM    -40 to 125       VOTQ
+      TLV803SDBZT        Active    Production     SOT-23 (DBZ) | 3     250 | SMALL T&R        Yes      NIPDAU | SN     Level-1-260C-UNLIM    -40 to 125       VOTQ
+                                                                                                       | NIPDAUAG
+     TLV803SDBZT.A       Active    Production     SOT-23 (DBZ) | 3     250 | SMALL T&R        Yes        NIPDAU        Level-1-260C-UNLIM    -40 to 125       VOTQ
+      TLV803ZDBZR        Active    Production     SOT-23 (DBZ) | 3    3000 | LARGE T&R        Yes      NIPDAU | SN     Level-1-260C-UNLIM    -40 to 125       VORQ
+                                                                                                       | NIPDAUAG
+     TLV803ZDBZR.A       Active    Production     SOT-23 (DBZ) | 3    3000 | LARGE T&R        Yes        NIPDAU        Level-1-260C-UNLIM    -40 to 125       VORQ
+      TLV803ZDBZT        Active    Production     SOT-23 (DBZ) | 3     250 | SMALL T&R        Yes      NIPDAU | SN     Level-1-260C-UNLIM    -40 to 125       VORQ
+                                                                                                       | NIPDAUAG
+     TLV803ZDBZT.A       Active    Production     SOT-23 (DBZ) | 3     250 | SMALL T&R        Yes        NIPDAU        Level-1-260C-UNLIM    -40 to 125       VORQ
+      TLV853MDBZR        Active    Production     SOT-23 (DBZ) | 3    3000 | LARGE T&R        Yes      NIPDAU | SN     Level-1-260C-UNLIM    -40 to 125       ZGM4
+    TLV853MDBZR.A        Active    Production     SOT-23 (DBZ) | 3    3000 | LARGE T&R        Yes        NIPDAU        Level-1-260C-UNLIM    -40 to 125       ZGM4
+      TLV853MDBZT        Active    Production     SOT-23 (DBZ) | 3     250 | SMALL T&R        Yes      NIPDAU | SN     Level-1-260C-UNLIM    -40 to 125       ZGM4
+
+
+
+                                                                                     Addendum-Page 1
+                                                                                                                                                                      PACKAGE OPTION ADDENDUM
+
+       www.ti.com                                                                                                                                                                                                   29-Nov-2026
+
+
+
+
+       Orderable part number          Status     Material type      Package | Pins      Package qty | Carrier        RoHS             Lead finish/              MSL rating/               Op temp (°C)          Part marking
+                                        (1)            (2)                                                             (3)            Ball material             Peak reflow                                           (6)
+                                                                                                                                            (4)                      (5)
+
+          TLV853MDBZT.A               Active      Production       SOT-23 (DBZ) | 3       250 | SMALL T&R             Yes                NIPDAU            Level-1-260C-UNLIM              -40 to 125               ZGM4
+           TLV863MDBZR                Active      Production       SOT-23 (DBZ) | 3      3000 | LARGE T&R             Yes             NIPDAU | SN          Level-1-260C-UNLIM              -40 to 125               VTWM
+                                                                                                                                      | NIPDAUAG
+          TLV863MDBZR.A               Active      Production       SOT-23 (DBZ) | 3      3000 | LARGE T&R             Yes                NIPDAU            Level-1-260C-UNLIM              -40 to 125               VTWM
+           TLV863MDBZT                Active      Production       SOT-23 (DBZ) | 3       250 | SMALL T&R             Yes             NIPDAU | SN          Level-1-260C-UNLIM              -40 to 125               VTWM
+                                                                                                                                      | NIPDAUAG
+          TLV863MDBZT.A               Active      Production       SOT-23 (DBZ) | 3       250 | SMALL T&R             Yes                NIPDAU            Level-1-260C-UNLIM              -40 to 125               VTWM
+
+(1)
+      Status: For more details on status, see our product life cycle.
+
+(2)
+   Material type: When designated, preproduction parts are prototypes/experimental devices, and are not yet approved or released for full production. Testing and final process, including without limitation quality assurance,
+reliability performance testing, and/or process qualification, may not yet be complete, and this item is subject to further changes or possible discontinuation. If available for ordering, purchases will be subject to an additional
+waiver at checkout, and are intended for early internal evaluation purposes only. These items are sold without warranties of any kind.
+
+(3)
+      RoHS values: Yes, No, RoHS Exempt. See the TI RoHS Statement for additional information and value definition.
+
+(4)
+   Lead finish/Ball material: Parts may have multiple material finish options. Finish options are separated by a vertical ruled line. Lead finish/Ball material values may wrap to two lines if the finish value exceeds the maximum
+column width.
+
+(5)
+  MSL rating/Peak reflow: The moisture sensitivity level ratings and peak solder (reflow) temperatures. In the event that a part has multiple moisture sensitivity ratings, only the lowest level per JEDEC standards is shown.
+Refer to the shipping label for the actual reflow temperature that will be used to mount the part to the printed circuit board.
+
+(6)
+      Part marking: There may be an additional marking, which relates to the logo, the lot trace code information, or the environmental category of the part.
+
+Multiple part markings will be inside parentheses. Only one part marking contained in parentheses and separated by a "~" will appear on a part. If a line is indented then it is a continuation of the previous line and the two
+combined represent the entire part marking for that device.
+
+Important Information and Disclaimer:The information provided on this page represents TI's knowledge and belief as of the date that it is provided. TI bases its knowledge and belief on information provided by third parties, and
+makes no representation or warranty as to the accuracy of such information. Efforts are underway to better integrate information from third parties. TI has taken and continues to take reasonable steps to provide representative
+and accurate information but may not have conducted destructive testing or chemical analysis on incoming materials and chemicals. TI and TI suppliers consider certain information to be proprietary, and thus CAS numbers
+and other limited information may not be available for release.
+
+In no event shall TI's liability arising out of such information exceed the total purchase price of the TI part(s) at issue in this document sold by TI to Customer on an annual basis.
+
+
+
+
+                                                                                                          Addendum-Page 2
+                                                                               PACKAGE MATERIALS INFORMATION
+
+www.ti.com                                                                                                                                       25-Aug-2026
+
+
+
+TAPE AND REEL INFORMATION
+
+       REEL DIMENSIONS                                                                      TAPE DIMENSIONS
+                                                                                       K0         P1
+
+
+
+                                                                                                                         B0 W
+                                         Reel
+                                       Diameter
+                                                                                    Cavity             A0
+                                                                A0   Dimension designed to accommodate the component width
+                                                                B0   Dimension designed to accommodate the component length
+                                                                K0   Dimension designed to accommodate the component thickness
+                                                                W    Overall width of the carrier tape
+                                                                P1   Pitch between successive cavity centers
+
+
+                                        Reel Width (W1)
+                              QUADRANT ASSIGNMENTS FOR PIN 1 ORIENTATION IN TAPE
+
+                                                                                                        Sprocket Holes
+
+
+                                                  Q1       Q2          Q1    Q2
+
+                                                  Q3       Q4          Q3    Q4                    User Direction of Feed
+
+
+
+                                                            Pocket Quadrants
+
+
+*All dimensions are nominal
+             Device           Package Package Pins              SPQ        Reel   Reel   A0                    B0         K0     P1     W     Pin1
+                               Type Drawing                              Diameter Width (mm)                  (mm)       (mm)   (mm)   (mm) Quadrant
+                                                                           (mm) W1 (mm)
+     TLV803MDBZR              SOT-23     DBZ           3        3000        180.0           8.4        2.9    3.35       1.35   4.0    8.0     Q3
+     TLV803MDBZR              SOT-23     DBZ           3        3000        178.0           9.0        3.15   2.77       1.22   4.0    8.0     Q3
+      TLV803MDBZT             SOT-23     DBZ           3         250        178.0           9.0        3.15   2.77       1.22   4.0    8.0     Q3
+      TLV803MDBZT             SOT-23     DBZ           3         250        180.0           8.4        2.9    3.35       1.35   4.0    8.0     Q3
+      TLV803RDBZR             SOT-23     DBZ           3        3000        180.0           8.4        2.9    3.35       1.35   4.0    8.0     Q3
+    TLV803RDBZRG4             SOT-23     DBZ           3        3000        180.0           8.4        2.9    3.35       1.35   4.0    8.0     Q3
+      TLV803RDBZT             SOT-23     DBZ           3         250        180.0           8.4        2.9    3.35       1.35   4.0    8.0     Q3
+      TLV803RDBZT             SOT-23     DBZ           3         250        178.0           9.0        3.15   2.77       1.22   4.0    8.0     Q3
+      TLV803SDBZR             SOT-23     DBZ           3        3000        180.0           8.4        2.9    3.35       1.35   4.0    8.0     Q3
+    TLV803SDBZRG4             SOT-23     DBZ           3        3000        180.0           8.4        2.9    3.35       1.35   4.0    8.0     Q3
+      TLV803SDBZT             SOT-23     DBZ           3         250        180.0           8.4        2.9    3.35       1.35   4.0    8.0     Q3
+      TLV803SDBZT             SOT-23     DBZ           3         250        178.0           9.0        3.15   2.77       1.22   4.0    8.0     Q3
+      TLV803ZDBZR             SOT-23     DBZ           3        3000        180.0           8.4        2.9    3.35       1.35   4.0    8.0     Q3
+      TLV803ZDBZT             SOT-23     DBZ           3         250        178.0           9.0        3.15   2.77       1.22   4.0    8.0     Q3
+      TLV803ZDBZT             SOT-23     DBZ           3         250        180.0           8.4        2.9    3.35       1.35   4.0    8.0     Q3
+     TLV853MDBZR              SOT-23     DBZ           3        3000        178.0           9.0        3.15   2.77       1.22   4.0    8.0     Q3
+
+
+
+
+                                                                       Pack Materials-Page 1
+                                                           PACKAGE MATERIALS INFORMATION
+
+www.ti.com                                                                                                       25-Aug-2026
+
+
+
+             Device   Package Package Pins   SPQ       Reel   Reel   A0            B0     K0     P1     W     Pin1
+                       Type Drawing                  Diameter Width (mm)          (mm)   (mm)   (mm)   (mm) Quadrant
+                                                       (mm) W1 (mm)
+     TLV853MDBZR      SOT-23   DBZ     3     3000      180.0      8.4      2.9    3.35   1.35   4.0    8.0     Q3
+     TLV853MDBZT      SOT-23   DBZ     3     250       178.0      9.0      3.15   2.77   1.22   4.0    8.0     Q3
+     TLV853MDBZT      SOT-23   DBZ     3     250       180.0      8.4      2.9    3.35   1.35   4.0    8.0     Q3
+     TLV863MDBZR      SOT-23   DBZ     3     3000      178.0      9.0      3.15   2.77   1.22   4.0    8.0     Q3
+     TLV863MDBZR      SOT-23   DBZ     3     3000      180.0      8.4      2.9    3.35   1.35   4.0    8.0     Q3
+     TLV863MDBZT      SOT-23   DBZ     3     250       180.0      8.4      2.9    3.35   1.35   4.0    8.0     Q3
+     TLV863MDBZT      SOT-23   DBZ     3     250       178.0      9.0      3.15   2.77   1.22   4.0    8.0     Q3
+
+
+
+
+                                                   Pack Materials-Page 2
+                                                                PACKAGE MATERIALS INFORMATION
+
+www.ti.com                                                                                                              25-Aug-2026
+
+
+
+ TAPE AND REEL BOX DIMENSIONS
+
+
+
+
+                                                               Width (mm)
+                                                                              H
+
+
+
+
+                      W                                   L
+
+
+
+
+*All dimensions are nominal
+             Device           Package Type   Package Drawing   Pins         SPQ    Length (mm)   Width (mm)   Height (mm)
+      TLV803MDBZR               SOT-23            DBZ           3           3000      210.0        185.0         35.0
+      TLV803MDBZR               SOT-23            DBZ           3           3000      180.0        180.0         18.0
+      TLV803MDBZT               SOT-23            DBZ           3           250       180.0        180.0         18.0
+      TLV803MDBZT               SOT-23            DBZ           3           250       210.0        185.0         35.0
+      TLV803RDBZR               SOT-23            DBZ           3           3000      210.0        185.0         35.0
+    TLV803RDBZRG4               SOT-23            DBZ           3           3000      210.0        185.0         35.0
+      TLV803RDBZT               SOT-23            DBZ           3           250       210.0        185.0         35.0
+      TLV803RDBZT               SOT-23            DBZ           3           250       180.0        180.0         18.0
+      TLV803SDBZR               SOT-23            DBZ           3           3000      210.0        185.0         35.0
+     TLV803SDBZRG4              SOT-23            DBZ           3           3000      210.0        185.0         35.0
+      TLV803SDBZT               SOT-23            DBZ           3           250       210.0        185.0         35.0
+      TLV803SDBZT               SOT-23            DBZ           3           250       180.0        180.0         18.0
+      TLV803ZDBZR               SOT-23            DBZ           3           3000      210.0        185.0         35.0
+      TLV803ZDBZT               SOT-23            DBZ           3           250       180.0        180.0         18.0
+      TLV803ZDBZT               SOT-23            DBZ           3           250       210.0        185.0         35.0
+      TLV853MDBZR               SOT-23            DBZ           3           3000      180.0        180.0         18.0
+      TLV853MDBZR               SOT-23            DBZ           3           3000      210.0        185.0         35.0
+      TLV853MDBZT               SOT-23            DBZ           3           250       180.0        180.0         18.0
+
+
+
+
+                                                        Pack Materials-Page 3
+                                                        PACKAGE MATERIALS INFORMATION
+
+www.ti.com                                                                                                   25-Aug-2026
+
+
+
+             Device   Package Type   Package Drawing   Pins     SPQ     Length (mm)   Width (mm)   Height (mm)
+      TLV853MDBZT       SOT-23            DBZ           3       250        210.0        185.0         35.0
+      TLV863MDBZR       SOT-23            DBZ           3       3000       180.0        180.0         18.0
+      TLV863MDBZR       SOT-23            DBZ           3       3000       210.0        185.0         35.0
+      TLV863MDBZT       SOT-23            DBZ           3       250        210.0        185.0         35.0
+      TLV863MDBZT       SOT-23            DBZ           3       250        180.0        180.0         18.0
+
+
+
+
+                                                Pack Materials-Page 4
+                                                                                                          PACKAGE OUTLINE
+ DBZ0003A                                                          SCALE 4.000
+                                                                                                   SOT-23 - 1.12 mm max height
+                                                                                                            SMALL OUTLINE TRANSISTOR
+
+
+
+
+                                                2.64                                                             C
+                                                2.10
+                                                                                                             1.12 MAX
+                                                 1.4
+                                                               B                         A
+                                                 1.2                                                                            0.1 C
+                    PIN 1
+              INDEX AREA
+
+                                   1
+
+
+                      0.95       (0.125)
+                                                                                       3.04
+              1.9                                                                      2.80
+                                                                                  3
+                               (0.15)
+                               NOTE 4
+
+
+
+                                        2
+                         0.5
+                    3X
+                         0.3
+                         0.2       C A B                                                       4X 0 -15                     0.10
+                                                                                                              (0.95)             TYP
+                                                                                                                            0.01
+
+
+
+
+                                                                        4X 4 -15
+
+
+
+                0.25
+          GAGE PLANE                                                                    0.20
+                                                                                             TYP
+                                                                                        0.08
+
+
+
+                                            0.6
+                                                TYP          SEATING PLANE
+                    0 -8 TYP                0.2
+
+
+
+
+                                                                                                                        4214838/F 08/2024
+
+NOTES:
+
+1. All linear dimensions are in millimeters. Any dimensions in parenthesis are for reference only. Dimensioning and tolerancing
+   per ASME Y14.5M.
+2. This drawing is subject to change without notice.
+3. Reference JEDEC registration TO-236, except minimum foot length.
+4. Support pin may differ or may not be present.
+5. Body dimensions do not include mold flash, protrusions, or gate burrs. Mold flash, protrusions, or gate burrs shall not exceed
+   0.25mm per side
+
+
+
+
+                                                                                 www.ti.com
+                                                                               EXAMPLE BOARD LAYOUT
+ DBZ0003A                                                                            SOT-23 - 1.12 mm max height
+                                                                                                      SMALL OUTLINE TRANSISTOR
+
+
+
+
+                                                                     PKG
+                                                       3X (1.3)
+                                                   1
+
+                                        3X (0.6)
+
+
+
+                                                                                               SYMM
+
+                                                                                           3
+                                    2X (0.95)
+
+
+                                                   2
+
+                                   (R0.05) TYP
+                                                                     (2.1)
+
+
+
+                                                       LAND PATTERN EXAMPLE
+                                                                   SCALE:15X
+
+
+
+
+                                                                                                         SOLDER MASK
+                 SOLDER MASK                       METAL             METAL UNDER                         OPENING
+                 OPENING                                             SOLDER MASK
+
+
+
+
+                                      0.07 MAX                                            0.07 MIN
+                                      ALL AROUND                                          ALL AROUND
+
+                                 NON SOLDER MASK                                       SOLDER MASK
+                                     DEFINED                                             DEFINED
+                                   (PREFERRED)
+
+                                                       SOLDER MASK DETAILS
+
+
+
+
+                                                                                                               4214838/F 08/2024
+
+NOTES: (continued)
+
+5. Publication IPC-7351 may have alternate designs.
+6. Solder mask tolerances between and around signal pads can vary based on board fabrication site.
+
+
+
+
+                                                                  www.ti.com
+                                                                               EXAMPLE STENCIL DESIGN
+ DBZ0003A                                                                              SOT-23 - 1.12 mm max height
+                                                                                                      SMALL OUTLINE TRANSISTOR
+
+
+
+
+                                                                  PKG
+
+                                                     3X (1.3)
+                                                1
+
+                                     3X (0.6)
+
+
+
+                                                                                             SYMM
+                                                                                         3
+                                  2X(0.95)
+
+
+                                                2
+
+                               (R0.05) TYP
+                                                                  (2.1)
+
+
+
+                                                    SOLDER PASTE EXAMPLE
+                                                     BASED ON 0.125 THICK STENCIL
+                                                             SCALE:15X
+
+
+
+
+                                                                                                                   4214838/F 08/2024
+
+NOTES: (continued)
+
+7. Laser cutting apertures with trapezoidal walls and rounded corners may offer better paste release. IPC-7525 may have alternate
+   design recommendations.
+8. Board assembly site may have different recommendations for stencil design.
+
+
+
+
+                                                                  www.ti.com
+                                         IMPORTANT NOTICE AND DISCLAIMER
+TI PROVIDES TECHNICAL AND RELIABILITY DATA (INCLUDING DATASHEETS), DESIGN RESOURCES (INCLUDING REFERENCE
+DESIGNS), APPLICATION OR OTHER DESIGN ADVICE, WEB TOOLS, SAFETY INFORMATION, AND OTHER RESOURCES “AS IS”
+AND WITH ALL FAULTS, AND DISCLAIMS ALL WARRANTIES, EXPRESS AND IMPLIED, INCLUDING WITHOUT LIMITATION ANY
+IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT OF THIRD
+PARTY INTELLECTUAL PROPERTY RIGHTS.
+These resources are intended for skilled developers designing with TI products. You are solely responsible for (1) selecting the appropriate
+TI products for your application, (2) designing, validating and testing your application, and (3) ensuring your application meets applicable
+standards, and any other safety, security, regulatory or other requirements.
+These resources are subject to change without notice. TI grants you permission to use these resources only for development of an
+application that uses the TI products described in the resource. Other reproduction and display of these resources is prohibited. No license
+is granted to any other TI intellectual property right or to any third party intellectual property right. TI disclaims responsibility for, and you fully
+indemnify TI and its representatives against any claims, damages, costs, losses, and liabilities arising out of your use of these resources.
+TI’s products are provided subject to TI’s Terms of Sale, TI’s General Quality Guidelines, or other applicable terms available either on
+ti.com or provided in conjunction with such TI products. TI’s provision of these resources does not expand or otherwise alter TI’s applicable
+warranties or warranty disclaimers for TI products. Unless TI explicitly designates a product as custom or customer-specified, TI products
+are standard, catalog, general purpose devices.
+TI objects to and rejects any additional or different terms you may propose.
+IMPORTANT NOTICE
+
+                                                Copyright © 2026, Texas Instruments Incorporated
+                                                                Last updated 10/2025
+

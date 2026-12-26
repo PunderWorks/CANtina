@@ -1,0 +1,148 @@
+{
+  "AP2112": {
+    "fetched": "2026-12-03",
+    "file": "AP2112.pdf",
+    "sha256": "ef8d376f2ec356e29172eb9e053819a0ebdcc576dba7fc9ab0505c568427920f",
+    "url": "https://www.diodes.com/assets/Datasheets/AP2112.pdf"
+  },
+  "ASFL1": {
+    "fetched": "2026-12-26",
+    "file": "ASFL1.pdf",
+    "sha256": "1ea3fb87c7a018d96a49ef20f9d355191db8df35c609831bdf0d3a6808f1956b",
+    "url": "https://abracon.com/Oscillators/ASFL1.pdf"
+  },
+  "BM83": {
+    "fetched": "2026-12-25",
+    "file": "BM83.pdf",
+    "sha256": "d5c6b7b214a183056ec964481ba90925271efa5bc58b98c446c4799016888582",
+    "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/WSG/ProductDocuments/DataSheets/BM83-Bluetooth-Stereo-Audio-Module-Data-Sheet-DS70005402.pdf"
+  },
+  "BSS138": {
+    "fetched": "2026-11-05",
+    "file": "BSS138.pdf",
+    "note": "downloaded by hand in a browser (site blocks automated fetches); copied from DroidCANBridge",
+    "sha256": "49616ccb1c7db6415391f12a707d3b26f51e096be3b84a789f4289e9075eb82f",
+    "url": "https://www.onsemi.com/pub/Collateral/BSS138-D.PDF"
+  },
+  "DRV632": {
+    "fetched": "2026-12-25",
+    "file": "DRV632.pdf",
+    "sha256": "de941cb4e72b0539a874b3ccf16a35a9512396b8da94c52cf0b5f9543b463c0d",
+    "url": "https://www.ti.com/lit/ds/symlink/drv632.pdf"
+  },
+  "ESP32-S3": {
+    "fetched": "2026-12-03",
+    "file": "ESP32-S3.pdf",
+    "sha256": "2d5a7cb7fd559d8d972bd88db32669c0196d23f22d7afaafb0f63d099b589a3f",
+    "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf"
+  },
+  "ESP32-S3-WROOM-1": {
+    "fetched": "2026-12-03",
+    "file": "ESP32-S3-WROOM-1.pdf",
+    "sha256": "27d71971da07c280c6068d08c74720d1a25b8f20cf8494dc1765bdd28d40d435",
+    "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf"
+  },
+  "JST-XH": {
+    "fetched": "2026-11-05",
+    "file": "JST-XH.pdf",
+    "note": "copied from DroidCANBridge",
+    "sha256": "9426b136902f11900825077535e5c65032b7fbc31ffb59c5e9e1f463bb20fb90",
+    "url": "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf"
+  },
+  "MF-NSMF": {
+    "fetched": "2026-11-18",
+    "file": "MF-NSMF.pdf",
+    "note": "copied from DroidCANBridge",
+    "sha256": "1e98bb9b863b43db0264681e6fd7683c0ecd033b63683fd8e3d7cab3e9c69bcb",
+    "url": "https://www.bourns.com/docs/Product-Datasheets/mf-nsmf.pdf"
+  },
+  "NUP2105L": {
+    "fetched": "2026-12-26",
+    "file": "NUP2105L.pdf",
+    "sha256": "e0cf95a4eb5ceef0744aeeaf82063a3535d3bc1f8676c90ef4d0426a52a48ca6",
+    "url": "https://www.onsemi.com/download/data-sheet/pdf/nup2105l-d.pdf"
+  },
+  "PCM1865": {
+    "fetched": "2026-12-25",
+    "file": "PCM1865.pdf",
+    "sha256": "c42b9dfac5d8a4f684edc45edc8a3b2b82d3e26ea352f1e019044ed8aad4ab50",
+    "url": "https://www.ti.com/lit/ds/symlink/pcm1865.pdf"
+  },
+  "PCM5102A": {
+    "fetched": "2026-12-25",
+    "file": "PCM5102A.pdf",
+    "sha256": "a522083606b8e994875883215046fbdb92fd362996ca97719d259fbe9df07a85",
+    "url": "https://www.ti.com/lit/ds/symlink/pcm5102a.pdf"
+  },
+  "PJ-327A": {
+    "fetched": "2026-11-16",
+    "file": "PJ-327A.pdf",
+    "note": "SHOU HAN PJ-327A 5JJ approval specification (2020-06-24); downloaded by hand from LCSC (site blocks automated fetches)",
+    "sha256": "3e75f3ceb7e97ce49e12590f1a1a210475079d59b7666966c69159be10de057b",
+    "url": "https://www.lcsc.com/product-detail/C668605.html"
+  },
+  "SMAJ-Diodes": {
+    "fetched": "2026-12-04",
+    "file": "SMAJ-Diodes.pdf",
+    "sha256": "70c17cee9c231f90b8f1cea2fa982fa2d31b4ba4823cda63a11e51ba302bd04f",
+    "url": "https://www.diodes.com/assets/Datasheets/SMAJ5.0CA-SMAJ200CA.pdf"
+  },
+  "SS14": {
+    "fetched": "2026-11-05",
+    "file": "SS14.pdf",
+    "note": "downloaded by hand in a browser (site blocks automated fetches)",
+    "sha256": "1c2e8ca38c0a1afef95e4e329afc215094264244d161999f40765f5ef79d5720",
+    "url": "https://www.lcsc.com/datasheet/lcsc_datasheet_2407101109_MDD-Microdiode-Semiconductor-SS14_C2480.pdf"
+  },
+  "TCAN334": {
+    "fetched": "2026-11-05",
+    "file": "TCAN334.pdf",
+    "note": "copied from DroidCANBridge",
+    "sha256": "bb89f067e6a7902867bf6b82eaab762167f403ae8464a29ec4f318ab0c71628f",
+    "url": "https://www.ti.com/lit/ds/symlink/tcan334.pdf"
+  },
+  "TLV1117LV": {
+    "fetched": "2026-12-03",
+    "file": "TLV1117LV.pdf",
+    "sha256": "84091b2a9521014cf80b72dca4cf6edf4dba2773d4aaec0d5716dbd1ff412bb8",
+    "url": "https://www.ti.com/lit/ds/symlink/tlv1117lv.pdf"
+  },
+  "TLV758P": {
+    "fetched": "2026-12-25",
+    "file": "TLV758P.pdf",
+    "sha256": "bd4cc8d8930a54037b4cef32bc8ec3cea63f64eb4fa159e028d892b1d9160fbe",
+    "url": "https://www.ti.com/lit/ds/symlink/tlv758p.pdf"
+  },
+  "TLV803": {
+    "fetched": "2026-12-25",
+    "file": "TLV803.pdf",
+    "sha256": "06903c775157dc9d5ce422a18b84bb003c76e20f6f0ec66084f0841f298acf89",
+    "url": "https://www.ti.com/lit/ds/symlink/tlv803.pdf"
+  },
+  "TS-1187A": {
+    "fetched": "2026-11-05",
+    "file": "TS-1187A.pdf",
+    "note": "downloaded by hand in a browser (site blocks automated fetches)",
+    "sha256": "64b75233cadaceb75ab3f3e33b532af8d04de98821c910ea13eb76c5fd1eed34",
+    "url": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_XKB-Connection-TS-1187A-B-A-B_C318884.pdf"
+  },
+  "USB4105": {
+    "fetched": "2026-12-03",
+    "file": "USB4105.pdf",
+    "sha256": "fb331fbabee8392ed2937ed757c1610cb0f174b84625147c0b580a18eea8c0e5",
+    "url": "https://gct.co/files/drawings/usb4105.pdf"
+  },
+  "USBLC6-2": {
+    "fetched": "2026-12-03",
+    "file": "USBLC6-2.pdf",
+    "sha256": "bc30154f310cd631043214ed52571daefe04270587ec55072d49a23bd18b9068",
+    "url": "https://www.st.com/resource/en/datasheet/usblc6-2.pdf"
+  },
+  "WAGO-2601": {
+    "fetched": "2026-11-05",
+    "file": "WAGO-2601.pdf",
+    "note": "downloaded by hand in a browser (site blocks automated fetches); copied from DroidCANBridge",
+    "sha256": "e5e8cf18e207ca7cbe5be39d9a525ed1ad7f98477633b2a76ef1691621d0ae80",
+    "url": "https://www.wago.com/global/pcb-terminal-blocks-and-pluggable-connectors/pcb-terminal-block/p/2601-1102"
+  }
+}

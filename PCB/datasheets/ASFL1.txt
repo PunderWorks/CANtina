@@ -1,0 +1,116 @@
+3.3V HCMOS/ TTL COMPATIBLE SMD
+                 CRYSTAL CLOCK OSCILLATOR
+         ASFL1                                                                                        Pb RoHS                              5.0 x 3.2 x 1.3mm
+                                                                                                         Compliant                             | | | | | | | | | | | | |   | |
+
+FEATURES:                                                              APPLICATIONS:
+• Tri state function                                                   • CCD clock for VTR camera
+• Suitable for high density SMT                                        • Equipment connected to PC or PC cards
+• Available tight stability option +/-20ppm                            • Thin equipment
+• Seam sealed package assures high reliability performance             • Wireless communication
+• Suitable for RoHS compliant reflow process                           • PDA, Laptop computer
+
+STANDARD SPECIFICATIONS:
+                              Parameters                  Minimum         Typical        Maximum         Units              Notes
+                Frequency Range                            0.321           -----          133.33         MHz
+                Operating Temperature                        -10           -----           +70            °C              See options
+                Storage Temperature                          -55           -----           +125           °C
+                Overall Frequency Stability                 -100           -----           +100          ppm              See options
+                Supply Voltage (Vdd)                        2.97            3.3            3.63           V
+                Input Current     0.321MHz ~ 29.9MHz          -----          8              15
+                                      30MHz ~ 79.9MHz         -----         20              45           mA
+                                     80MHz ~ 133.33MHz        -----         28              85
+                Symmetry (@ 1/2Vdd)                            40           50              60            %               See options
+                                     0.321MHz ~ 29.9MHz       -----           5             10
+                Rise and Fall
+                                      30MHz ~ 79.9MHz         -----           5              7            ns
+                Time (Tr/Tf)
+                                     80MHz ~ 133.33MHz        -----           3              7
+                                                               -----        -----           15            pF
+                Output Load
+                                                               -----        -----            5           TTL
+                                               VOH           0.9*Vdd        -----          -----          V
+                Output Voltage
+                                               VOL             -----        -----        0.1*Vdd          V
+                                                                                                                       "1" or Open:
+                                                VIH          0.7*Vdd        -----          -----          V
+                                                                                                                        Oscillation
+                Tri-state Function
+                                                                                                                    "0": Ouput disable
+                                                VIL           -----         -----        0.3*Vdd          V
+                                                                                                                          (Hi Z)
+                Disable Current                                                             10            µA
+                                     0.321MHz ~ 29.9MHz       -----          1              10
+                Start-up Time         30MHz ~ 79.9MHz         -----          3              10            ms
+                                     80MHz ~ 133.33MHz        -----          3              10
+                                                                                                                  Reference only.
+                Phase Jitter RMS (12kHz to 20MHz)             -----         -----           1             ps      Please contact Abracon for
+                                                                                                                  specific frequencies
+                Aging                                         -5.0          -----          +5.0          ppm       @+25°C First year
+
+
+OPTIONS AND PART IDENTIFICATION:
+(Left blank if standard)
+                                           ASFL1- -                       MHz -                      -
+
+                    Frequency in MHz
+                    e.g. 24.576MHz                                                                                Packaging
+                         14.31818MHz                                                                               Blank: Bulk
+                         26.000MHz                                                                               T: 1000pcs/reel
+                                                                                                                 T2: 250pcs/reel
+                                          Operating Temp.                                             Symmetry
+                                                                       Freq. Stability
+                                           I: 0°C ~ +50°C                                        Blank: 40/60% @1/2Vdd
+                                                                       J: ± 20 ppm(*)
+                                          D: -10°C ~ +60°C                                         S: 45/55% @1/2Vdd
+                                                                        R: ± 25 ppm
+                                          E: -20°C ~ +70°C
+                                                                        K: ± 30 ppm
+                                          F: -30°C ~ +70°C
+                                                                        H: ± 35 ppm
+                                          N: -30°C ~ +85°C
+                                                                        B: ± 40ppm          (*) Temp option I, D, E and
+                                          L: -40°C ~ +85°C
+                                                                        C: ± 50 ppm         -10°C ~ +70°C only.
+
+                                                                                    Visit www.abracon.com for Terms & Conditions of Sale Revised: 04.13.11
+  ABRACON IS
+  ISO9001:2008                                                                      30332 E speranza, Rancho Santa Margarita, California 92688
+   CERTIFIED
+      CERTIFIED                                                                     tel 949-546-8000 | fax 949-546-8001 | www.abracon.com
+3.3V HCMOS / TTL COMPATIBLE SMD
+                  CRYSTAL CLOCK OSCILLATOR
+            ASFL1                                                                                                Pb RoHS
+                                                                                                                    Compliant                      5.0 x 3.2 x 1.3mm
+                                                                                                                                                    | | | | | | | | | | | | | | |
+
+OUTLINE DRAWING:
+
+
+
+
+                                                                                                                                           Pin         Function
+                                                                                                                                            1          Tri-State
+                                                                                                 Note: Recommend using an                   2            GND
+                                                                                                 approximately 0.01uF bypass                3           Output
+      Dimensions: inches (mm)                                                                    capacitor between PIN 2 and 4.             4            Vdd
+
+
+TAPE & REEL:                                                                             REFLOW PROFILE:
+T= Tape and reel (1,000pcs/reel)                                  Dimensions: mm
+T2= Tape and reel (250pcs/reel)
+
+
+
+
+ATTENTION: Abracon Corporation’s products are COTS – Commercial-Off-The-Shelf products; suitable for Commercial, Industrial and, where designated,
+Automotive Applications. Abracon’s products are not specifically designed for Military, Aviation, Aerospace, Life-dependant Medical applications or any application
+requiring high reliability where component failure could result in loss of life and/or property. For applications requiring high reliability and/or presenting an extreme
+operating environment, written consent and authorization from Abracon Corporation is required. Please contact Abracon Corporation for more information.
+
+                                                                                               Visit www.abracon.com for Terms & Conditions of Sale Revised: 04.13.11
+    ABRACON IS
+    ISO9001:2008                                                                               30332 E speranza, Rancho Santa Margarita, California 92688
+     CERTIFIED
+        CERTIFIED                                                                              tel 949-546-8000 | fax 949-546-8001 | www.abracon.com
+
