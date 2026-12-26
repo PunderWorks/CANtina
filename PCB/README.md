@@ -85,9 +85,19 @@ Rejected:
   `-00TB`: `-00AB` had one unit across all four, and `-00TA` is marked not recommended for new designs
   at Mouser.
 
-**Setup.** I2S client mode, 48 kHz conversion and AAC are set with Microchip's Windows tools. Make that
-image once. The S3 then loads it into each new board over UART (AN3118, "MCU DFU"), so builders never
-need the tools.
+**Factory firmware.** The `-00TB` ships with Microchip's Audio Transceiver (AT) firmware v1.0.1, waiting
+for a host processor over UART
+([release notes](https://ww1.microchip.com/downloads/aemDocuments/documents/WSG/ProductDocuments/ReleaseNotes/BM83-AT-v1.0.1-Release-Notes.pdf)).
+It can send or receive Bluetooth audio, and **starts up set to send**. By UART command the S3 can:
+
+- switch it to receive: `Change_APP_Mode`, `0x44 0x03` (AN3118, 3.5 and 3.7);
+- turn on AAC, which the module remembers: `BTM_Parameter_Setting`, `0x07 0x01` (DS50002896A, 5.6.7).
+
+**Settings still to solve.** I2S client mode and conversion to 48 kHz are set with Microchip's Windows
+Config Tool. The published host guide (DS50002896A, 2019) has no UART command for them, and the factory
+settings aren't documented. If the factory settings don't suit, make a settings image once and have the
+S3 load it into each new board over UART (AN3118, "MCU DFU"), so builders never need the tool. The
+factory firmware itself may not need replacing.
 
 **Conditions of the FCC approval** (DS70005402H, 12.1):
 
@@ -106,9 +116,10 @@ coverage aren't confirmed.
 
 Check before layout:
 
-- [ ] Whether the `-00TB` ships with firmware. Sources conflict, so plan for the S3 to load all of it.
-- [ ] Whether Microchip's license lets us distribute its firmware inside ours
-- [ ] The update commands the S3 has to send (AN3118 shows only Microchip's PC tool)
+- [ ] The `-00TB`'s factory I2S settings: client or host, sample rate, and whether conversion to 48 kHz is on
+- [ ] Whether the newer UART command set (v2.10, in Microchip's AT software package) can change them
+- [ ] If not, the commands for loading a settings image (AN3118 shows only Microchip's PC tool), and
+      whether we may distribute that image, or any Microchip firmware it needs, inside ours
 
 ### CAN: PunderCAN, with settings through CapabilitiesAPI (2026-12-25)
 
@@ -158,7 +169,8 @@ With a shared ground, every audio cable closes a loop. Compare these on the prot
 - [ ] The ADC's TDM output and the shared Bluetooth/DAC port, with the S3 following the ADC's clock
 - [ ] BM83 on the board's clock for hours, from 44.1 and 48 kHz sources, with no clicks
 - [ ] An iPhone picks AAC
-- [ ] The S3 loads the BM83's firmware and settings, and recovers from an interrupted load
+- [ ] The S3 switches the BM83 to receive and turns on AAC after every power-up
+- [ ] If a settings image is needed, the S3 loads it and recovers from an interrupted load
 - [ ] Hum with every ground shared, for each isolation option
 - [ ] Bass response and distortion at 2 Vrms, if transformers are used
 - [ ] End-to-end latency (no target set yet)
