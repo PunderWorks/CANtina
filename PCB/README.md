@@ -188,7 +188,8 @@ plug in a moving droid, so check the jack's grip and mounting strength.
 
 ### Board: 4 layers (2026-12-26)
 
-Signal, ground, power, signal, 1.6 mm, ENIG: Amidala V2's layer stack and design rules for PCBWay. The
+Signal, ground, power, signal, 1.6 mm, ENIG, blue solder mask with white silkscreen: Amidala V2's layer stack
+and design rules for PCBWay. Gerbers don't carry the mask color, so choose blue when ordering. The
 solid ground plane matters for the audio and is required under the BM83.
 
 ### Placement: audio left to right, 90 x 80 mm (2026-12-26)
