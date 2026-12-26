@@ -13,7 +13,7 @@ or drawn.
 |---|---|
 | Function | Mix two wired stereo sources and Bluetooth audio into one stereo output. True stereo throughout. It doesn't store or trigger sounds. |
 | Wired inputs | Two 3.5 mm stereo jacks. Typical sources: an HCR vocalizer and Amidala V2 (both about 2 Vrms full scale). Useful with either one missing, since V2 Lite has no audio. |
-| Bluetooth | Built in on every board, not an option. Off until commanded on. SBC first, then AAC for the best quality the board can receive. |
+| Bluetooth | Built in on every board, not an option. Off until commanded on, with its power cut when off. SBC and AAC. |
 | Output | One 3.5 mm stereo jack at line level. Builders use many different amplifiers. |
 | Grounding | Assume the sources, the amplifier and this board all share the droid's ground. Ground-loop noise must be handled on the inputs and the output. |
 | Activity | Know when audio is playing on each source, and report start, stop and level. |
@@ -42,75 +42,60 @@ Proposed, to be tuned on the prototype:
 
 ## Decisions
 
-### MCU: one ESP32-WROOM-32E for mixing, Bluetooth and CAN (2026-12-25)
+### MCU: ESP32-S3-WROOM-1-N16R8 for mixing, CAN and UART (2026-12-25)
 
-The original ESP32, not the S3 or C3, because those have no Bluetooth Classic and so can't receive
-Bluetooth audio.
+The same module as Amidala, with a separate module for Bluetooth, since the S3 has no Bluetooth Classic.
 
-- **Audio ports:** two I2S controllers, each able to run full duplex. Two stereo inputs and one output
-  fit, and Bluetooth audio arrives inside the chip.
-- **CAN:** its TWAI controller is classic CAN, which is what the bus uses. PunderCAN already has an
-  ESP32 TWAI driver.
-- **Updates:** PunderCAN's ESP32 firmware updates over CAN, with rollback, need no custom bootloader.
-- **Module: the 16 MB N16 version.** It leaves room for two firmware copies once AAC is added, for about
-  $0.30 more than the 4 MB N4. Stock on 2026-12-25: 9,500 at Mouser ($5.88), 11,928 at JLCPCB.
-
-Fallback, if one ESP32 can't keep up: **an ESP32-S3 for mixing and CAN, with a second chip for
-Bluetooth.**
-
-- The S3 keeps PunderCAN's CAN driver and updates, and Amidala already uses it. Its two I2S ports are
-  enough: one takes all four ADC channels as TDM, and the other takes Bluetooth audio in and drives the
-  DAC. That needs the Bluetooth chip to deliver 48 kHz on the board's clock.
-- The first choice for the Bluetooth chip is an original ESP32 module running the Bluetooth firmware
-  already written for the single-chip version, so SBC, AAC and resampling move over with it. The S3
-  would have to update it too.
-- About $12.50 for the pair at Mouser (2026-12-25: S3 N16R8 $6.90, original ESP32 N4 $5.60).
-- It also removes two of the risks below: a Bluetooth crash no longer stops the wired audio, and the
-  Bluetooth chip's power can be cut.
+- **Wired audio is protected:** Bluetooth can crash, restart or be updated without stopping the mixer.
+- **Audio ports:** two I2S controllers. One takes all four ADC channels as TDM; the other takes
+  Bluetooth audio in and drives the DAC.
+- **CAN and updates:** classic CAN, which is what the bus uses. PunderCAN's ESP32 driver and firmware
+  updates over CAN, with rollback, work as they are. PunderCAN's CI already builds for the S3.
+- **Framework:** Arduino on pioarduino 55.03.39, as on Amidala.
+- **Supply (2026-12-25):** 24,309 at Mouser ($6.90), 3,137 at DigiKey, 28,606 at JLCPCB.
 
 Rejected:
 
-- **ESP32-C3 or C5 with a separate Bluetooth chip:** each has one I2S port, too few for four ADC
-  channels, Bluetooth audio and the DAC without extra hardware or another kind of link. Both are also
-  single-core.
+- **One original ESP32 for everything:** about $13 cheaper than the S3 and BM83 and possible on paper,
+  but a Bluetooth crash would stop the wired audio, Bluetooth couldn't be powered off, and it might not
+  keep up with mixing, AAC and CAN together. AAC would also need our own framework build and decoder.
+- **ESP32-S3 with an original ESP32 for Bluetooth:** workable, but we don't want two ESP32s on the board.
+- **ESP32-C3 or C5:** one I2S port each, too few for four ADC channels, Bluetooth audio and the DAC.
 - **STM32C092** (on DroidCANBridge): one I2S, 30 KB of RAM and no FPU.
-- **STM32C562:** suitable, but no stock at Mouser, DigiKey, LCSC or JLCPCB, with the first due in March
-  2027.
-- **STM32H503 with a Microchip BM83 Bluetooth module:** about $18 for the pair. The current BM83 had
-  one unit in stock, and it is configured with a tool Microchip describes as Windows-based, possibly
-  for every board built. The STM32 would also need its own CAN driver and bootloader.
+- **STM32C562 and STM32H503:** both have enough I2S, but need their own CAN driver and bootloader. The
+  C562 also had no stock at Mouser, DigiKey, LCSC or JLCPCB, with the first due in March 2027.
 - **ESP32-S31:** has Bluetooth Classic, but the two modules checked weren't listed at any of the four
   distributors.
 
-Accepted risks:
+### Bluetooth: Microchip BM83SM1-00TB (2026-12-25, to be proven on the prototype)
 
-- Mixing and Bluetooth share one chip, so a Bluetooth crash also stops the wired audio until the
-  watchdog restarts it.
-- Bluetooth is turned off in firmware, not by cutting its power.
-- The original ESP32's TWAI controller has errata. ESP-IDF has five software workarounds
-  (`TWAI_ERRATA_FIX_*`), all on in the framework below.
+- **Audio:** receives SBC and AAC, and sends I2S to the S3.
+- **Clock:** Microchip's AN3118, Appendix C, documents running it as an I2S client at 48 kHz, with its
+  own conversion from 44.1 kHz. So it can follow the board's audio clock, and our firmware doesn't
+  decode or resample.
+- **Control:** UART from the S3.
+- **Power:** its supply pin (BAT_IN) takes 3.2-4.2 V, 3.8 V typical, so it needs its own regulator from
+  the 5 V input, switched on and off by the S3. When it is off, the S3 must not drive any of its pins.
+- **Certified** as a module by the FCC and others.
+- **Supply (2026-12-25):** 4,679 at Mouser and 505 at DigiKey, $12.20; none at LCSC or JLCPCB. Order the
+  `-00TB`: `-00AB` had one unit across all four, and `-00TA` is marked not recommended for new designs
+  at Mouser.
 
-Framework: Arduino on pioarduino 55.03.39, as on Amidala. Checked 2026-12-25: PunderCAN's
-`esp32_node` example compiles for `esp32dev` with no warnings, and the prebuilt configuration has
-firmware rollback and Bluetooth audio receive (A2DP) on. As shipped, it receives SBC only.
+**Setup.** I2S client mode, 48 kHz conversion and AAC are set with Microchip's Windows tools. Make that
+image once. The S3 then loads it into each new board over UART (AN3118, "MCU DFU"), so builders never
+need the tools.
 
-### Bluetooth codecs: SBC first, AAC planned (2026-12-25)
+Alternative: **Feasycom FSC-BT1026C.** It is set up with plain UART commands and needs no tool, but
+DigiKey had none ($12.36), the other three don't list it, and its conversion from 44.1 kHz and FCC
+coverage aren't confirmed.
 
-Every Bluetooth audio source supports SBC, so it comes first and stays as the fallback. AAC follows,
-mainly for iPhones, which don't offer aptX or LDAC.
+Check before layout:
 
-What AAC needs:
-
-- **Our own framework configuration.** ESP-IDF's `CONFIG_BT_A2DP_USE_EXTERNAL_CODEC` hands the
-  undecoded audio to our firmware. It is off in the prebuilt framework; pioarduino can rebuild it with
-  `custom_sdkconfig`. SBC then has to be decoded by our firmware too.
-- **A decoder.** Espressif's `esp_audio_codec` supports the original ESP32 and decodes both AAC and SBC.
-  Its published figures for 48 kHz stereo AAC-LC are 51 KB of heap and 6.75 % CPU, measured on an
-  ESP32-S3, so measure them again here. Its license is listed as "Custom": read it before depending on
-  it.
-
-So keep decoding behind an interface in the firmware, with SBC and AAC as two implementations, and leave
-memory for AAC when setting budgets.
+- [ ] That the certifications cover the `-00TB`: the datasheet's table lists only `-00AA`, `-00AB` and
+      `-00TA`
+- [ ] Whether the `-00TB` ships with firmware. Sources conflict, so plan for the S3 to load all of it.
+- [ ] Whether Microchip's license lets us distribute its firmware inside ours
+- [ ] The update commands the S3 has to send (AN3118 shows only Microchip's PC tool)
 
 ### CAN: PunderCAN, with settings through CapabilitiesAPI (2026-12-25)
 
@@ -118,7 +103,7 @@ The mixer core stays independent of the transport, so CAN and UART drive the sam
 needed, each as a PR in its own repo:
 
 - **PunderCAN:** a node ID, mixer messages (the audio block has free message IDs, but both of its
-  service IDs are taken), and the original ESP32 added to its CI builds.
+  service IDs are taken).
 - **CapabilitiesAPI:** a mixer capability. v0.5.1 has none.
 
 ### Converters: PCM1865 in, PCM5102A out (2026-12-25, to be proven on the prototype)
@@ -130,9 +115,9 @@ needed, each as a PR in its own repo:
 
 ### Clocking: the ADC is the audio clock master, at 48 kHz (2026-12-25, to be proven on the prototype)
 
-The PCM1865 makes the I2S clocks from its own crystal, and the ESP32 and DAC follow it. Bluetooth audio
-is usually 44.1 kHz and runs on the phone's clock, so firmware resamples it to 48 kHz and tracks the
-drift between the two.
+The PCM1865 makes the I2S clocks from its own crystal, and the ESP32-S3, BM83 and DAC follow it.
+Bluetooth audio is timed by the phone and is usually 44.1 kHz, so the BM83 has to convert it and absorb
+the drift between the two clocks.
 
 ### Connectors: 3.5 mm jacks only (2026-12-25)
 
@@ -156,10 +141,12 @@ With a shared ground, every audio cable closes a loop. Compare these on the prot
 
 ## What the prototype must answer
 
-- [ ] ESP32: Bluetooth, two wired inputs, mixing and CAN together with no dropouts; CPU and RAM left over
-- [ ] The same with AAC, after SBC works: heap and CPU on the original ESP32, and that an iPhone picks AAC
-- [ ] PunderCAN on an original ESP32, on a real bus
+- [ ] Both wired inputs, Bluetooth, mixing and CAN together with no dropouts
+- [ ] The ADC's TDM output and the shared Bluetooth/DAC port, with the S3 following the ADC's clock
+- [ ] BM83 on the board's clock for hours, from 44.1 and 48 kHz sources, with no clicks
+- [ ] An iPhone picks AAC
+- [ ] The S3 loads the BM83's firmware and settings, and recovers from an interrupted load
 - [ ] Hum with every ground shared, for each isolation option
 - [ ] Bass response and distortion at 2 Vrms, if transformers are used
 - [ ] End-to-end latency (no target set yet)
-- [ ] XBee range while driving, with Bluetooth off, idle and streaming
+- [ ] XBee range while driving, with Bluetooth powered off, idle and streaming

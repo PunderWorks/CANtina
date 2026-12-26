@@ -3,12 +3,14 @@
 ## Design principles
 
 CANtina is an integrated stereo audio mixer for droids: two wired sources and Bluetooth audio into one
-amplifier, controlled over UART or CAN bus. One original ESP32 does the mixing, Bluetooth and CAN.
+amplifier, controlled over UART or CAN bus. An ESP32-S3 does the mixing, CAN and UART; a separate BM83
+module receives Bluetooth audio.
 
 - It only mixes. It doesn't store or trigger sounds.
 - Amidala's web UI is the only user interface. Don't build one here.
 - It must mix from power-up with nothing on CAN or UART.
-- Keep Wi-Fi off, and Bluetooth off until commanded: droid controllers use XBee on 2.4 GHz.
+- Keep Wi-Fi off, and the Bluetooth module unpowered until commanded: droid controllers use XBee on
+  2.4 GHz.
 
 Requirements and the decisions behind them are recorded in [PCB/README.md](PCB/README.md). Read it
 before changing the hardware, and add to it rather than re-deciding something already settled there.
@@ -23,7 +25,7 @@ Anything marked open there has not been decided: ask rather than assume.
   the KiCad installer for GitHub runners (`install_kicad.sh`). No workflow uses them yet: add
   `.github/workflows/ci.yml` with the first Stackup design and KiCad board, modeled on
   DroidCANBridge's.
-- `src/`, `test/`, `platformio.ini` — firmware (PlatformIO, C++, original ESP32). Not started yet.
+- `src/`, `test/`, `platformio.ini` — firmware (PlatformIO, C++, ESP32-S3). Not started yet.
 
 ## Git workflow
 
@@ -58,7 +60,7 @@ KiCad schematics (there are none). Hardware work follows the `pcb-design` skill.
   physical hardware.
 - Keep hardware-touching code thin (`src/hw/`); put the real logic in plain, hardware-agnostic code
   (`src/core/`) that is compiled and covered natively. The mixer, activity detection, ducking and
-  resampling belong in `src/core/`, and know nothing about CAN or UART.
+  limiter belong in `src/core/`, and know nothing about CAN or UART.
 - DroneCAN code comes from [PunderCAN](https://github.com/PunderWorks/PunderCAN) and capabilities from
   [CapabilitiesAPI](https://github.com/PunderWorks/CapabilitiesAPI), pinned to release tags. New
   message types and driver fixes go there, not here.

@@ -9,7 +9,7 @@ is controlled over UART or CAN bus.
 - **Mixing:** level, mute and automatic ducking for each source; reports when each source is playing
 - **Control:** the PunderWorks CAN bus (DroneCAN) or UART. It also works on its own, with neither
   connected
-- **Processor:** ESP32, which also provides the Bluetooth
+- **Processor:** ESP32-S3, with a separate Bluetooth audio module
 
 CANtina only mixes. It doesn't store or trigger sounds.
 
