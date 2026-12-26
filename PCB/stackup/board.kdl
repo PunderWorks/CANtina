@@ -4,7 +4,7 @@
 // Requirements, decisions, the DC table and the simulation results are in ../README.md, the
 // simulations in ../../scripts/spice/ and the datasheets in ../datasheets/.
 //
-// Sections: power, USB, MCU, clocks, wired inputs, output, Bluetooth, CAN, UART, controls, test pads.
+// Sections: power, USB, MCU, clocks, wired inputs, output, Bluetooth, CAN, UART, controls.
 // Don't rename the design: footprint UUIDs derive from its name.
 
 use "@stackup/passives"
@@ -31,6 +31,9 @@ mpn "CL10A105KB8NNNC" manufacturer="Samsung Electro-Mechanics" kind=capacitor va
 }
 mpn "CL21A106KAYNNNE" manufacturer="Samsung Electro-Mechanics" kind=capacitor value="10µF" rated_voltage="25V" {
     catalog lcsc="C15850"
+}
+mpn "CL21A226MOQNNNE" manufacturer="Samsung Electro-Mechanics" kind=capacitor value="22µF" rated_voltage="16V" {
+    catalog lcsc="C98190"
 }
 mpn "CL21B225KAFNNNE" manufacturer="Samsung Electro-Mechanics" kind=capacitor value="2.2µF" rated_voltage="25V" {
     catalog lcsc="C19110"
@@ -62,11 +65,11 @@ mpn "0805W8F1200T5E" manufacturer="UNI-ROYAL" kind=resistor value="120Ω" {
 mpn "0603WAF4700T5E" manufacturer="UNI-ROYAL" kind=resistor value="470Ω" {
     catalog lcsc="C23179"
 }
+mpn "RC0603FR-07604RL" manufacturer="YAGEO" kind=resistor value="604Ω" {
+    catalog lcsc="C165741"
+}
 mpn "0603WAF1001T5E" manufacturer="UNI-ROYAL" kind=resistor value="1kΩ" {
     catalog lcsc="C21190"
-}
-mpn "0603WAF1201T5E" manufacturer="UNI-ROYAL" kind=resistor value="1.2kΩ" {
-    catalog lcsc="C22765"
 }
 mpn "0603WAF4701T5E" manufacturer="UNI-ROYAL" kind=resistor value="4.7kΩ" {
     catalog lcsc="C23162"
@@ -79,6 +82,9 @@ mpn "0603WAF8201T5E" manufacturer="UNI-ROYAL" kind=resistor value="8.2kΩ" {
 }
 mpn "0603WAF1002T5E" manufacturer="UNI-ROYAL" kind=resistor value="10kΩ" {
     catalog lcsc="C25804"
+}
+mpn "RC0603FR-0710K5L" manufacturer="YAGEO" kind=resistor value="10.5kΩ" {
+    catalog lcsc="C137808"
 }
 mpn "0603WAF4702T5E" manufacturer="UNI-ROYAL" kind=resistor value="47kΩ" {
     catalog lcsc="C25819"
@@ -104,6 +110,11 @@ design cantina {
         when kind=capacitor
         when value="10µF"
         set mpn="CL21A106KAYNNNE"
+    }
+    match placement {
+        when kind=capacitor
+        when value="22µF"
+        set mpn="CL21A226MOQNNNE"
     }
     match placement {
         when kind=capacitor
@@ -162,8 +173,13 @@ design cantina {
     }
     match placement {
         when kind=resistor
-        when value="1.2kΩ"
-        set mpn="0603WAF1201T5E"
+        when value="604Ω"
+        set mpn="RC0603FR-07604RL"
+    }
+    match placement {
+        when kind=resistor
+        when value="10.5kΩ"
+        set mpn="RC0603FR-0710K5L"
     }
     match placement {
         when kind=resistor
@@ -281,14 +297,16 @@ design cantina {
     // rejection. With 1 kΩ it is 33 dB or more (scripts/spice/input_stage.py). A floating source, such
     // as a phone on battery, still gets its ground reference.
     //
-    // Per leg: 1 kΩ (signal) or 1.2 kΩ (sleeve), 1 nF to GND, then 10 µF into the ADC's 10 kΩ pin.
+    // Signal leg, one per channel: 1 kΩ, 1 nF to GND, then 10 µF into the ADC's 10 kΩ pin.
+    // Sleeve leg, one per jack: 604 Ω, 2.2 nF to GND, then 22 µF into both channels' M pins (5 kΩ).
     //  - The 1 kΩ limits fault and ESD current into the ADC and, with the 1 nF, blocks RF. It costs
     //    0.8 dB, which leaves room for sources a little over 2 Vrms (2.1 Vrms at the pin is full scale).
-    //  - The sleeve leg's extra 200 Ω sits between a source with almost no output resistance and
-    //    Amidala V2's 470 Ω, so either kind gives at least 31 dB of ground-noise rejection. Equal
-    //    legs would give 43 dB or more with the first but 27 dB with V2.
-    //  - 10 µF: the PCM1865 needs DC blocking (9.3.5). Big enough that its tolerance doesn't spoil
-    //    rejection at 60 Hz.
+    //  - The sleeve leg drives half the resistance, so matching it to the signal leg takes half the
+    //    resistor and twice the capacitors. 604 Ω acts like 1.2 kΩ on one channel: between a source with
+    //    almost no output resistance and Amidala V2's 470 Ω, so either gives at least 29 dB of
+    //    ground-noise rejection.
+    //  - 10 µF and 22 µF: the PCM1865 needs DC blocking (9.3.5). Big enough that their tolerance doesn't
+    //    spoil rejection at 60 Hz.
     // NUP2105L at each jack: +-24 V standoff, so audio never reaches it. A third one covers the two
     // sleeves, which no longer have a low-resistance path to GND.
     place nup2105l D_IN_SLEEVE lcsc=C14486 note="ESD for both input sleeves"
@@ -316,24 +334,19 @@ design cantina {
     circuit J_IN1.TIP R_IN1L_P C_IN1L_P U_ADC.VIN1P
     set R_IN1L_P.b net.name "IN1L_P_F"
     set U_ADC.VIN1P net.name "IN1L_P"
-    place resistor R_IN1L_M value="1.2kΩ" intent=series
-    place filter C_IN1L_MF node=R_IN1L_M.b rail=U_ADC.avdd value="1nF"
-    place capacitor C_IN1L_M value="10µF" footprint="Capacitor_SMD:C_0805_2012Metric" intent=series note="DC blocking"
-    circuit J_IN1.SLEEVE R_IN1L_M C_IN1L_M U_ADC.VIN1M
-    set R_IN1L_M.b net.name "IN1L_M_F"
-    set U_ADC.VIN1M net.name "IN1L_M"
     place resistor R_IN1R_P value="1kΩ" intent=series
     place filter C_IN1R_PF node=R_IN1R_P.b rail=U_ADC.avdd value="1nF"
     place capacitor C_IN1R_P value="10µF" footprint="Capacitor_SMD:C_0805_2012Metric" intent=series note="DC blocking"
     circuit J_IN1.RING R_IN1R_P C_IN1R_P U_ADC.VIN2P
     set R_IN1R_P.b net.name "IN1R_P_F"
     set U_ADC.VIN2P net.name "IN1R_P"
-    place resistor R_IN1R_M value="1.2kΩ" intent=series
-    place filter C_IN1R_MF node=R_IN1R_M.b rail=U_ADC.avdd value="1nF"
-    place capacitor C_IN1R_M value="10µF" footprint="Capacitor_SMD:C_0805_2012Metric" intent=series note="DC blocking"
-    circuit J_IN1.SLEEVE R_IN1R_M C_IN1R_M U_ADC.VIN2M
-    set R_IN1R_M.b net.name "IN1R_M_F"
-    set U_ADC.VIN2M net.name "IN1R_M"
+    place resistor R_IN1_M value="604Ω" intent=series note="sleeve leg, shared by left and right"
+    place filter C_IN1_MF node=R_IN1_M.b rail=U_ADC.avdd value="2.2nF"
+    place capacitor C_IN1_M value="22µF" footprint="Capacitor_SMD:C_0805_2012Metric" intent=series note="DC blocking"
+    circuit J_IN1.SLEEVE R_IN1_M C_IN1_M U_ADC.VIN1M
+    circuit U_ADC.VIN1M U_ADC.VIN2M
+    set R_IN1_M.b net.name "IN1_M_F"
+    set U_ADC.VIN1M net.name "IN1_M"
 
     // Input 2: left on ADC input 4, right on ADC input 3 (the ADC pairs 4 with left and 3 with right).
     place pj-327a J_IN2 value="PJ-327A 6x12.2mm SMD" note="line in 2: tip left, ring right"
@@ -355,32 +368,27 @@ design cantina {
     circuit J_IN2.TIP R_IN2L_P C_IN2L_P U_ADC.VIN4P
     set R_IN2L_P.b net.name "IN2L_P_F"
     set U_ADC.VIN4P net.name "IN2L_P"
-    place resistor R_IN2L_M value="1.2kΩ" intent=series
-    place filter C_IN2L_MF node=R_IN2L_M.b rail=U_ADC.avdd value="1nF"
-    place capacitor C_IN2L_M value="10µF" footprint="Capacitor_SMD:C_0805_2012Metric" intent=series note="DC blocking"
-    circuit J_IN2.SLEEVE R_IN2L_M C_IN2L_M U_ADC.VIN4M
-    set R_IN2L_M.b net.name "IN2L_M_F"
-    set U_ADC.VIN4M net.name "IN2L_M"
     place resistor R_IN2R_P value="1kΩ" intent=series
     place filter C_IN2R_PF node=R_IN2R_P.b rail=U_ADC.avdd value="1nF"
     place capacitor C_IN2R_P value="10µF" footprint="Capacitor_SMD:C_0805_2012Metric" intent=series note="DC blocking"
     circuit J_IN2.RING R_IN2R_P C_IN2R_P U_ADC.VIN3P
     set R_IN2R_P.b net.name "IN2R_P_F"
     set U_ADC.VIN3P net.name "IN2R_P"
-    place resistor R_IN2R_M value="1.2kΩ" intent=series
-    place filter C_IN2R_MF node=R_IN2R_M.b rail=U_ADC.avdd value="1nF"
-    place capacitor C_IN2R_M value="10µF" footprint="Capacitor_SMD:C_0805_2012Metric" intent=series note="DC blocking"
-    circuit J_IN2.SLEEVE R_IN2R_M C_IN2R_M U_ADC.VIN3M
-    set R_IN2R_M.b net.name "IN2R_M_F"
-    set U_ADC.VIN3M net.name "IN2R_M"
+    place resistor R_IN2_M value="604Ω" intent=series note="sleeve leg, shared by left and right"
+    place filter C_IN2_MF node=R_IN2_M.b rail=U_ADC.avdd value="2.2nF"
+    place capacitor C_IN2_M value="22µF" footprint="Capacitor_SMD:C_0805_2012Metric" intent=series note="DC blocking"
+    circuit J_IN2.SLEEVE R_IN2_M C_IN2_M U_ADC.VIN4M
+    circuit U_ADC.VIN4M U_ADC.VIN3M
+    set R_IN2_M.b net.name "IN2_M_F"
+    set U_ADC.VIN4M net.name "IN2_M"
 
     // The ADC is clock master: 256 fs TDM, 12.288 MHz BCK. I2C address 0x4A (AD low, MD0 low).
     place pcm1865 U_ADC avdd=U_3V3A.out dvdd=U_3V3.out iovdd=U_3V3.out
     place decouple C_ADC_AVDD node=U_ADC.AVDD rail=U_ADC.avdd value="100nF" anchor=U_ADC.AVDD
     place bulk C_ADC_AVDD_BULK node=U_ADC.AVDD rail=U_ADC.avdd value="10µF" footprint="Capacitor_SMD:C_0805_2012Metric" anchor=U_ADC.AVDD
+    // DVDD and IOVDD are neighbouring pins on the same rail and share these two.
     place decouple C_ADC_DVDD node=U_ADC.DVDD rail=U_ADC.dvdd value="100nF" anchor=U_ADC.DVDD
     place bulk C_ADC_DVDD_BULK node=U_ADC.DVDD rail=U_ADC.dvdd value="10µF" footprint="Capacitor_SMD:C_0805_2012Metric" anchor=U_ADC.DVDD
-    place decouple C_ADC_IOVDD node=U_ADC.IOVDD rail=U_ADC.iovdd value="100nF" anchor=U_ADC.IOVDD
     place decouple C_ADC_LDO node=U_ADC.LDO rail=U_ADC.dvdd value="100nF" anchor=U_ADC.LDO note="internal 1.8 V regulator"
     place bulk C_ADC_LDO_BULK node=U_ADC.LDO rail=U_ADC.dvdd value="10µF" footprint="Capacitor_SMD:C_0805_2012Metric" anchor=U_ADC.LDO note="internal 1.8 V regulator"
     place filter C_ADC_VREF node=U_ADC.VREF rail=U_ADC.avdd value="1µF" anchor=U_ADC.VREF note="AVDD/2 reference"
@@ -411,8 +419,8 @@ design cantina {
     place pcm5102a U_DAC avdd=U_3V3A.out cpvdd=U_3V3A.out dvdd=U_3V3.out
     place decouple C_DAC_AVDD node=U_DAC.AVDD rail=U_DAC.avdd value="100nF" anchor=U_DAC.AVDD
     place bulk C_DAC_AVDD_BULK node=U_DAC.AVDD rail=U_DAC.avdd value="10µF" footprint="Capacitor_SMD:C_0805_2012Metric" anchor=U_DAC.AVDD
+    // AVDD's 10 µF also serves CPVDD: same rail, same chip.
     place decouple C_DAC_CPVDD node=U_DAC.CPVDD rail=U_DAC.cpvdd value="100nF" anchor=U_DAC.CPVDD
-    place bulk C_DAC_CPVDD_BULK node=U_DAC.CPVDD rail=U_DAC.cpvdd value="10µF" footprint="Capacitor_SMD:C_0805_2012Metric" anchor=U_DAC.CPVDD
     place decouple C_DAC_DVDD node=U_DAC.DVDD rail=U_DAC.dvdd value="100nF" anchor=U_DAC.DVDD
     place bulk C_DAC_DVDD_BULK node=U_DAC.DVDD rail=U_DAC.dvdd value="10µF" footprint="Capacitor_SMD:C_0805_2012Metric" anchor=U_DAC.DVDD
     place decouple C_DAC_LDOO node=U_DAC.LDOO rail=U_DAC.dvdd value="100nF" anchor=U_DAC.LDOO note="internal 1.8 V regulator (SLAS859C section 11)"
@@ -440,15 +448,15 @@ design cantina {
     //  - 470 Ω and 2.2 nF are the DAC's output filter (SLAS859C application figure).
     //  - Gain -10k / (470 + 10k) = -0.955: 2.1 Vrms from the DAC gives 2.0 Vrms, the DRV632's rated
     //    output on 3.3 V. Both channels are inverted; firmware can invert them back.
-    //  - The sleeve reaches +IN through 10 kΩ, with 10 kΩ + 470 Ω to GND to mirror the signal side,
-    //    so the sleeve's voltage appears at the output with a gain of 1.
+    //  - The sleeve reaches both +IN pins through one 10 kΩ, with 10.5 kΩ to GND to mirror the signal
+    //    side, so the sleeve's voltage appears at each output with a gain of 1.
     //  - 10 µF in series with the input: TI requires a DC blocking capacitor (DRV632, 9.3.5).
     //  - The sleeve reaches GND through 100 Ω || 100 nF: less ground-loop current than 10 Ω, and
     //    36 dB or more of rejection instead of 32 dB.
     //  - 33 Ω after the driver isolates cable capacitance; TI asks for at least 20 Ω above 220 pF.
     place drv632 U_LINE vdd=U_3V3A.out
+    // No 10 µF here: TI calls it optional, because of the chip's supply rejection (SLOS681C, 9.3.3).
     place decouple C_LINE_VDD node=U_LINE.VDD rail=U_LINE.vdd value="1µF" anchor=U_LINE.VDD
-    place bulk C_LINE_BULK node=U_LINE.VDD rail=U_LINE.vdd value="10µF" footprint="Capacitor_SMD:C_0805_2012Metric" anchor=U_LINE.VDD
     place capacitor C_LINE_FLY value="1µF" note="charge pump flying capacitor"
     circuit U_LINE.CP C_LINE_FLY U_LINE.CN
     place decouple C_LINE_VSS node=U_LINE.VSS rail=U_LINE.vdd value="1µF" anchor=U_LINE.VSS note="charge pump output, about -3.3 V"
@@ -466,17 +474,11 @@ design cantina {
     circuit U_DAC.OUTL R_OUTL_F C_OUTL_IN R_OUTL_IN U_LINE.INL_N
     circuit U_LINE.INL_N R_OUTL_FB U_LINE.OUTL
     circuit U_LINE.INL_N C_OUTL_FB U_LINE.OUTL
-    place resistor R_OUTL_SENSE value="10kΩ" note="senses the output jack's ground"
-    place resistor R_OUTL_REF1 value="10kΩ"
-    place resistor R_OUTL_REF2 value="470Ω"
-    circuit J_OUT.SLEEVE R_OUTL_SENSE U_LINE.INL_P
-    circuit U_LINE.INL_P R_OUTL_REF1 R_OUTL_REF2 J_PWR.2
     place resistor R_OUTL value="33Ω" intent=series
     circuit U_LINE.OUTL R_OUTL J_OUT.TIP
     set U_DAC.OUTL net.name "DAC_OUTL"
     set R_OUTL_F.b net.name "DAC_OUTL_F"
     set U_LINE.INL_N net.name "OUTL_INN"
-    set U_LINE.INL_P net.name "OUTL_INP"
     set U_LINE.OUTL net.name "OUTL_DRV"
     set J_OUT.TIP net.name "OUTL"
 
@@ -489,23 +491,23 @@ design cantina {
     circuit U_DAC.OUTR R_OUTR_F C_OUTR_IN R_OUTR_IN U_LINE.INR_N
     circuit U_LINE.INR_N R_OUTR_FB U_LINE.OUTR
     circuit U_LINE.INR_N C_OUTR_FB U_LINE.OUTR
-    place resistor R_OUTR_SENSE value="10kΩ" note="senses the output jack's ground"
-    place resistor R_OUTR_REF1 value="10kΩ"
-    place resistor R_OUTR_REF2 value="470Ω"
-    circuit J_OUT.SLEEVE R_OUTR_SENSE U_LINE.INR_P
-    circuit U_LINE.INR_P R_OUTR_REF1 R_OUTR_REF2 J_PWR.2
     place resistor R_OUTR value="33Ω" intent=series
     circuit U_LINE.OUTR R_OUTR J_OUT.RING
     set U_DAC.OUTR net.name "DAC_OUTR"
     set R_OUTR_F.b net.name "DAC_OUTR_F"
     set U_LINE.INR_N net.name "OUTR_INN"
-    set U_LINE.INR_P net.name "OUTR_INP"
     set U_LINE.OUTR net.name "OUTR_DRV"
     set J_OUT.RING net.name "OUTR"
 
     place pj-327a J_OUT value="PJ-327A 6x12.2mm SMD" note="line out: tip left, ring right"
     nc J_OUT.TIP_SW note="plug detection unused"
     set J_OUT.SLEEVE net.name "OUT_SLEEVE"
+    place resistor R_OUT_SENSE value="10kΩ" note="senses the output jack's ground for both channels"
+    place resistor R_OUT_REF value="10.5kΩ" note="mirrors the signal side's 470 Ω + 10 kΩ"
+    circuit J_OUT.SLEEVE R_OUT_SENSE U_LINE.INL_P
+    circuit U_LINE.INL_P U_LINE.INR_P
+    circuit U_LINE.INL_P R_OUT_REF J_PWR.2
+    set U_LINE.INL_P net.name "OUT_SENSE"
     place resistor R_OUT_LIFT value="100Ω" note="output ground lift; fit 0 Ω for a direct tie"
     place capacitor C_OUT_LIFT value="100nF" note="RF bypass across the ground lift"
     circuit J_OUT.SLEEVE R_OUT_LIFT.a C_OUT_LIFT.a
@@ -576,6 +578,7 @@ design cantina {
     set U_BT.SCLK1 net.name "BT_BCK"
     set U_BT.RFS1 net.name "BT_LRCK"
     set U_MCU.IO4 net.name "BT_DOUT"
+    nc U_BT.ADAP_IN note="5 V charger input: there is no battery to charge"
     nc U_BT.SYS_PWR U_BT.VDD_IO note="module's internal supplies: do not connect (Table 2-2)"
     nc U_BT.DR1 U_BT.MCLK1 note="no audio is sent to the module, and it needs no master clock"
     nc U_BT.AOHPR U_BT.AOHPM U_BT.AOHPL U_BT.MICN2 U_BT.MICP2 U_BT.AIR U_BT.AIL U_BT.MICN1 U_BT.MICP1 \
@@ -637,43 +640,6 @@ design cantina {
     place resistor R_STATUS value="1kΩ" intent=series
     circuit U_MCU.IO18 R_STATUS D_STATUS J_PWR.2
     set U_MCU.IO18 net.name "STATUS"
-
-    // ── Test pads ────────────────────────────────────────────────────────────────────────
-    // For bring-up. The TP_BT group is also what Microchip's tools need to reach the module: 5 V on
-    // ADAP_IN, the UART, P3_4 and RST_N.
-    place test-point TP_VSYS value="VSYS"
-    circuit TP_VSYS.1 U_3V3.in.rail
-    place test-point TP_3V3 value="3V3"
-    circuit TP_3V3.1 U_3V3.out.rail
-    place test-point TP_3V3A value="3V3A"
-    circuit TP_3V3A.1 U_3V3A.out.rail
-    place test-point TP_3V7BT value="3V7BT"
-    circuit TP_3V7BT.1 U_BT_LDO.OUT
-    place test-point TP_GND1 value="GND1"
-    circuit TP_GND1.1 J_PWR.2
-    place test-point TP_GND2 value="GND2"
-    circuit TP_GND2.1 J_PWR.2
-    place test-point TP_MCLK value="MCLK"
-    circuit TP_MCLK.1 U_MCU.IO11
-    place test-point TP_ADC_BCK value="ADC_BCK"
-    circuit TP_ADC_BCK.1 U_MCU.IO16
-    place test-point TP_ADC_LRCK value="ADC_LRCK"
-    circuit TP_ADC_LRCK.1 U_MCU.IO17
-    place test-point TP_ADC_DOUT value="ADC_DOUT"
-    circuit TP_ADC_DOUT.1 U_MCU.IO15
-    place test-point TP_DAC_BCK value="DAC_BCK"
-    circuit TP_DAC_BCK.1 U_DAC.BCK
-    place test-point TP_BT_ADAP value="BT_ADAP"
-    circuit TP_BT_ADAP.1 U_BT.ADAP_IN
-    place test-point TP_BT_TXD value="BT_TXD"
-    circuit TP_BT_TXD.1 U_BT.UART_TXD
-    place test-point TP_BT_RXD value="BT_RXD"
-    circuit TP_BT_RXD.1 U_BT.UART_RXD
-    place test-point TP_BT_MODE value="BT_MODE"
-    circuit TP_BT_MODE.1 U_BT.P3_4
-    place test-point TP_BT_RST value="BT_RST"
-    circuit TP_BT_RST.1 U_BT.RST_N
-    set U_BT.ADAP_IN net.name "BT_ADAP_IN"
 
     // M3 mounting holes, unplated.
     place mounting-hole H1 package=m3 footprint="MountingHole:MountingHole_3.2mm_M3"
