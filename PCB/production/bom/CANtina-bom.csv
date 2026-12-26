@@ -38,7 +38,7 @@ Refs,Quantity,Value,Footprint,MF,MPN,LCSC,Mouser,DigiKey,Hand,DNP
 "TP13","1","BT_TXD","TestPoint:TestPoint_Pad_D1.5mm","","","","","","",""
 "TP11","1","DAC_BCK","TestPoint:TestPoint_Pad_D1.5mm","","","","","","",""
 "U7","1","DRV632","Package_SO:TSSOP-14_4.4x5mm_P0.65mm","Texas Instruments","DRV632PWR","C88714","595-DRV632PWR","296-28191-1-ND","",""
-"U4","1","ESP32-S3-WROOM-1-N16R8","RF_Module:ESP32-S3-WROOM-1","Espressif Systems","ESP32-S3-WROOM-1-N16R8","C2913202","356-ESP32S3WRM1N16R8","5407-ESP32-S3-WROOM-1-N16R8CT-ND","",""
+"U4","1","ESP32-S3-WROOM-1U-N16R8","RF_Module:ESP32-S3-WROOM-1U","Espressif Systems","ESP32-S3-WROOM-1U-N16R8","C3013946","356-ESP32S3WM1UN16R8","1965-ESP32-S3-WROOM-1U-N16R8CT-ND","",""
 "TP5","1","GND1","TestPoint:TestPoint_Pad_D1.5mm","","","","","","",""
 "TP6","1","GND2","TestPoint:TestPoint_Pad_D1.5mm","","","","","","",""
 "J6,J7,J9","3","JST XH 3-pin","Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical","JST","B3B-XH-A(LF)(SN)","C144394","306-B3BXHALFSNP","","Yes","Yes"

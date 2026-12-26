@@ -172,7 +172,7 @@ part tlv803s {
     }
 }
 
-// ── ESP32-S3-WROOM-1-N16R8 ──────────────────────────────────────────────────────────────────
+// ── ESP32-S3-WROOM-1U-N16R8 ─────────────────────────────────────────────────────────────────
 // The library's esp32-s3-wroom-1 (@stackup/micro/esp32s3 at the pinned rev) is the N8R2. This is
 // the same module body and pad map with the N16R8's order data: 16 MB quad flash, 8 MB octal
 // PSRAM, -40 to 65 °C ambient (ESP32-S3-WROOM-1.pdf p. 3 ordering table). IO35-IO37 are wired to
@@ -183,14 +183,17 @@ part tlv803s {
 // 26 IO45, 27 IO0, 28-30 IO35-IO37, 31-35 IO38-IO42, 36 RXD0 (IO44), 37 TXD0 (IO43), 38 IO2,
 // 39 IO1, 40 GND, 41 the EPAD (GND). Supply decoupling follows the module's peripheral
 // schematic (p. 41: 22 µF + 0.1 µF on 3V3, EN RC 10 kΩ / 1 µF).
-part esp32-s3-wroom-1-n16r8 {
-    symbol "RF_Module:ESP32-S3-WROOM-1"
+// The 1U has a U.FL connector instead of a PCB antenna. This board never uses the radio, so nothing is
+// plugged into it, and the module needs no antenna keepout and no board edge (datasheet p. 10). Same
+// pads as the WROOM-1 on an 18 x 19.2 mm body instead of 18 x 25.5 mm.
+part esp32-s3-wroom-1u-n16r8 {
+    symbol "RF_Module:ESP32-S3-WROOM-1"   // KiCad has no 1U symbol; the pins are the same
     reference U
-    value "ESP32-S3-WROOM-1-N16R8"
+    value "ESP32-S3-WROOM-1U-N16R8"
     datasheet "https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf"
-    description "ESP32-S3 Wi-Fi + Bluetooth LE module, 16 MB quad flash, 8 MB octal PSRAM, PCB antenna"
+    description "ESP32-S3 Wi-Fi + Bluetooth LE module, 16 MB quad flash, 8 MB octal PSRAM, U.FL antenna connector"
     manufacturer "Espressif Systems"
-    order mpn=ESP32-S3-WROOM-1-N16R8 mouser="356-ESP32S3WRM1N16R8" digikey="5407-ESP32-S3-WROOM-1-N16R8CT-ND" lcsc=C2913202
+    order mpn="ESP32-S3-WROOM-1U-N16R8" mouser="356-ESP32S3WM1UN16R8" digikey="1965-ESP32-S3-WROOM-1U-N16R8CT-ND" lcsc=C3013946
 
     // Supply
 
@@ -281,7 +284,7 @@ part esp32-s3-wroom-1-n16r8 {
 
     // Grounded thermal pad 41. KiCad’s footprint includes a large pad and nine plated holes,
     // all numbered 41.
-    package module footprint="RF_Module:ESP32-S3-WROOM-1" {
+    package module footprint="RF_Module:ESP32-S3-WROOM-1U" {
         pad GND 1
         pad "3V3" 2
         pad EN 3

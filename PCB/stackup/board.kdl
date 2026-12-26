@@ -255,7 +255,7 @@ design cantina {
     // ── MCU ──────────────────────────────────────────────────────────────────────────────
     // The part's default blocks add its supply capacitors, the EN pull-up and delay, and the GPIO0
     // pull-up. Its radios are never turned on.
-    place esp32-s3-wroom-1-n16r8 U_MCU v3v3=U_3V3.out
+    place esp32-s3-wroom-1u-n16r8 U_MCU v3v3=U_3V3.out
     nc U_MCU.IO35 U_MCU.IO36 U_MCU.IO37 note="wired to the PSRAM inside the module"
     nc U_MCU.IO3 U_MCU.IO45 U_MCU.IO46 note="boot straps, left at their reset defaults"
     nc U_MCU.TXD0 note="prints the ROM boot log at every reset"
