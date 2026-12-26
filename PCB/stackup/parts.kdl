@@ -284,7 +284,7 @@ part esp32-s3-wroom-1u-n16r8 {
 
     // Grounded thermal pad 41. KiCad’s footprint includes a large pad and nine plated holes,
     // all numbered 41.
-    package module footprint="RF_Module:ESP32-S3-WROOM-1U" {
+    package module footprint="CANtina:ESP32-S3-WROOM-1U" {
         pad GND 1
         pad "3V3" 2
         pad EN 3
