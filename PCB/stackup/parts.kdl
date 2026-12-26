@@ -438,7 +438,9 @@ part esp32-s3-wroom-1u-n16r8 {
 // Microchip BM83SM1-00TB: Bluetooth 5 stereo audio module with a PCB antenna, 15 x 32 mm.
 // BM83.pdf (DS70005402H): pins 1-50, Table 2-2 (pp. 13-15); BAT_IN 3.2-4.2 V, absolute maximum
 // 4.3 V (Tables 9-1 and 9-2, p. 58); footprint Figure 8-2 (p. 57), which KiCad's
-// RF_Module:Microchip_BM83 matches on every pad, including ground pads 56 and 57. SYS_PWR and
+// RF_Module:Microchip_BM83 matches on every pad, including ground pads 56 and 57. CANtina:Microchip_BM83
+// is a copy that allows vias under the module: KiCad's bans them, which leaves 56 and 57 with no legal
+// connection, and Microchip asks for ground vias there (7.2). SYS_PWR and
 // VDD_IO are outputs for the module's own use: do not connect them. VDD_IO is about 3.1-3.3 V.
 // KiCad has no BM83 symbol, so this uses a 50-pin connector symbol. Microchip gives no peak supply
 // current; 150 mA is an allowance for its Class 1 (+10 dBm) transmitter.
@@ -501,7 +503,7 @@ part bm83 {
     pin P3_7 bidirectional symbol="Pin_48"
     pin P0_0 bidirectional symbol="Pin_49"
 
-    package module footprint="RF_Module:Microchip_BM83" {
+    package module footprint="CANtina:Microchip_BM83" {
         pad DR1 1
         pad RFS1 2
         pad SCLK1 3

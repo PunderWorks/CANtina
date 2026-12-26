@@ -2,7 +2,7 @@
 """SPICE checks for one output channel (board.kdl, "Output").
 
 PCM5102A -> 470 ohm, 2.2 nF -> 10 uF -> 10 kohm -> DRV632 -IN, 10 kohm || 47 pF feedback. The jack's
-sleeve feeds +IN through 10 kohm, with 10 kohm + 470 ohm to GND. The driver reaches the tip through
+sleeve feeds both +IN pins through 10 kohm, with 10.5 kohm to GND. The driver reaches the tip through
 33 ohm. The amplifier's ground differs from ours by "ground noise"; it reads tip minus its own ground.
 
     python3 scripts/spice/output_stage.py                 # exit 1 on any failing check
@@ -20,7 +20,7 @@ from ngspice_harness import NgSpice, report
 
 # ---- Keep in sync with board.kdl ----
 R_F, C_F, C_IN, R_IN, R_FB, C_FB = 470, 2.2e-9, 10e-6, 10e3, 10e3, 47e-12
-R_SENSE, R_REF, R_OUT, R_LIFT, C_LIFT = 10e3, 10470, 33, 100, 100e-9
+R_SENSE, R_REF, R_OUT, R_LIFT, C_LIFT = 10e3, 10500, 33, 100, 100e-9
 R_CABLE, C_CABLE = 0.2, 1e-9             # sleeve wire and contacts; a few metres of cable (assumed)
 VOH, VOL = 3.1, -3.0
 

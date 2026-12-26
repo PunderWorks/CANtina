@@ -2,7 +2,8 @@
 """SPICE checks for one wired input channel (board.kdl, "Wired inputs").
 
 Signal leg: tip -> R_P -> 1 nF to GND -> 10 uF -> ADC pin (10 kohm to AVDD/2).
-Sleeve leg: sleeve -> R_M -> 1 nF to GND -> 10 uF -> ADC pin. Sleeve -> R_LIFT || C_LIFT -> GND.
+Sleeve leg, shared by left and right: sleeve -> R_M -> 2.2 nF to GND -> 22 uF -> both channels' M pins,
+so it drives 5 kohm. Sleeve -> R_LIFT || C_LIFT -> GND.
 The ADC reads the difference. "Ground noise" is a voltage between the source's ground and ours;
 the source's signal rides on its own ground, and its sleeve reaches that ground through its own lift.
 
@@ -19,7 +20,9 @@ from measure import db, timing, tone
 from ngspice_harness import NgSpice, report
 
 # ---- Keep in sync with board.kdl ----
-R_P, R_M, C_RF, C_AC, R_LIFT, C_LIFT = 1000, 1200, 1e-9, 10e-6, 1000, 10e-9
+R_P, C_RF, C_AC = 1000, 1e-9, 10e-6      # signal leg, one per channel
+R_M, C_RF_M, C_AC_M = 604, 2.2e-9, 22e-6 # sleeve leg, one per jack
+R_LIFT, C_LIFT = 1000, 10e-9
 R_ADC, VREF = 10e3, 1.65                 # PCM1865: 10 kohm per pin, biased to AVDD/2
 PIN_MIN, PIN_MAX = -1.7, 5.0             # PCM1865 absolute maximum on the analog pins
 R_CABLE = 0.2                            # ohm, sleeve wire and contacts (assumed)
@@ -44,9 +47,9 @@ Cpf pf 0 {C_RF * (1 + 5 * tol)}
 Cp pf p {C_AC * (1 + 10 * tol)}
 Rap p ref {R_ADC}
 Rm sleeve mf {r_m * (1 - tol)}
-Cmf mf 0 {C_RF * (1 - 5 * tol)}
-Cm mf m {C_AC * (1 - 10 * tol)}
-Ram m ref {R_ADC}
+Cmf mf 0 {C_RF_M * (1 - 5 * tol)}
+Cm mf m {C_AC_M * (1 - 20 * tol)}
+Ram m ref {R_ADC / 2}
 Vref ref 0 {VREF}
 .tran {step:.4e} {stop:.4e}
 .end
@@ -75,7 +78,7 @@ def main():
             worst = min(-db(diff_amplitude(sim, f, vsig=0, vnoise=1, source=source, tol=t, **base) / ref)
                         for t in (-0.01, 0, 0.01))
             rows.append((f"{source}: ground noise {f} Hz", worst >= need,
-                         f"{worst:.1f} dB rejected at worst (1 % R, 5 % 1 nF, 10 % 10 uF); need {need}"))
+                         f"{worst:.1f} dB rejected at worst (1 % R, 5 % C0G, 10 % 10 uF, 20 % 22 uF); need {need}"))
     # A 2.1 Vrms source from a direct driver, with 0.3 V peak of ground noise on top.
     tr = sim.run(netlist(1000, 2.1 * math.sqrt(2), 0.3, "direct driver", **base), ["p"])
     lo, hi = min(tr["p"]), max(tr["p"])

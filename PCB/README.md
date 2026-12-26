@@ -188,18 +188,32 @@ plug in a moving droid, so check the jack's grip and mounting strength.
 
 ### Board: 4 layers (2026-12-26)
 
-Signal, ground, power, signal, 1.6 mm, ENIG: Amidala V2's layer stack and design rules for PCBWay. The
+Signal, ground, power, signal, 1.6 mm, ENIG, blue solder mask with white silkscreen: Amidala V2's layer stack
+and design rules for PCBWay. Gerbers don't carry the mask color, so choose blue when ordering. The
 solid ground plane matters for the audio and is required under the BM83.
 
-### Placement: audio left to right, 80 x 70 mm (2026-12-26)
+### Placement: audio left to right, 90 x 80 mm (2026-12-26)
+
+The first placement, 80 x 70 mm, was too tight to route.
 
 - **Left edge:** both input jacks, with their filters and the ADC behind them. IN1 is the upper jack.
 - **Right edge:** the output jack, with the line driver and DAC behind it.
 - **Bottom edge:** USB-C, CAN, CAN, UART, 5 V. The regulators are above the 5 V connector.
-- **Top edge:** the BM83, antenna flush with the edge. Microchip's keep-out (45 x 10 mm, all layers) is part
-  of the footprint, and nothing is in it. Outside the board, keep metal 15 mm away from the antenna.
+- **Top edge:** the BM83, with its antenna hanging 10 mm off the board, as Microchip recommends
+  (DS70005402H, Figure 7-5). The board is 90 x 90 mm overall. The mount must protect the overhang and keep
+  metal 15 mm away from it.
 - **Under the BM83:** solid ground on layer 2, and no traces on the top layer (DS70005402H, 7.2).
-- All parts are on the top. The mounting holes are M3, 4 mm in from each edge (72 x 62 mm apart).
+- **BM83 footprint:** a project copy of KiCad's that allows vias under the module. Pads 56 and 57 are ground
+  and need a via in each.
+- All parts are on the top. The mounting holes are M3, 4 mm in from each edge (82 x 72 mm apart).
+
+### Fewer small parts, no test pads (2026-12-26)
+
+- Resistors and capacitors went from 123 to 110: one ground-sense network per jack instead of one per channel,
+  and no separate capacitor for the ADC's IOVDD (it shares DVDD's), no second 10 µF on the DAC's 3.3 V_A pins
+  (TI's figure shows one each), and no 10 µF at the line driver (TI calls it optional).
+- Test pads were removed. Probe at component pads instead. Changing the BM83's settings goes through the S3:
+  the module's UART, mode and reset lines can be reached at their 1 kΩ resistors, but its 5 V input can't.
 
 ### License: MIT (2026-12-25)
 
@@ -221,10 +235,11 @@ adding any.
   reaches our ground through **1 kΩ** and 10 nF. The first plan was 10 Ω, which the simulation showed to
   be nearly useless with Amidala V2: V2 has 10 Ω in its own output ground, so the noise would split
   between the two and only 6 dB would be rejected.
-- **Sleeve leg 1.2 kΩ, signal leg 1 kΩ:** halfway between a source with no output resistance and Amidala
-  V2's 470 Ω, so both get at least 31 dB.
+- **One sleeve leg per jack (2026-12-26):** left and right share it. It drives both channels, 5 kΩ instead of
+  10 kΩ, so 604 Ω, 2.2 nF and 22 µF in it match 1.2 kΩ, 1 nF and 10 µF on one channel. That sits between a
+  source with no output resistance and Amidala V2's 470 Ω, so both get at least 29 dB.
 - **Output:** a DRV632 as a difference amplifier. It adds the output jack's ground to our signal, so the
-  amplifier hears the signal alone. Its sleeve reaches our ground through 100 Ω and 100 nF.
+  amplifier hears the signal alone. One 10 kΩ and 10.5 kΩ pair senses that ground for both channels. Its sleeve reaches our ground through 100 Ω and 100 nF.
 - **DC blocking capacitors** on the DRV632 inputs. The PCM5102A has no DC offset to block, but TI calls
   them required (SLOS681C, 9.3.5).
 - **Firmware notes:** a 2 Vrms source fills half of the ADC's differential range, so set its gain to
@@ -252,14 +267,14 @@ chip when it isn't run from a battery (DS70005402H, 6.2): TLV803S.
 |---|---|---|
 | ADC: I2C SDA, SCL, interrupt | 8, 9, 44 | |
 | 24.576 MHz clock in | 11 | |
-| ADC: bit clock, frame clock, data in | 15, 16, 17 | S3 is slave |
-| DAC: bit clock, frame clock, data out | 12, 13, 14 | S3 is master |
+| ADC: bit clock, frame clock, data in | 16, 17, 15 | S3 is slave |
+| DAC: bit clock, frame clock, data out | 14, 12, 13 | S3 is master |
 | DAC mute, line driver mute | 38, 21 | Pull-downs: silent until firmware starts |
-| BM83: bit clock, frame clock, data in | 4, 5, 6 | Separate from the DAC's, see below |
+| BM83: bit clock, frame clock, data in | 5, 6, 4 | Separate from the DAC's, see below |
 | BM83: UART out, UART in | 7, 10 | |
 | BM83: reset, power button | 1, 2 | |
 | BM83: boot mode (P3_4), supply enable | 42, 41 | Enable has a pull-down: off at power-up |
-| CAN TX, RX | 47, 48 | |
+| CAN TX, RX | 48, 47 | |
 | UART TX, RX | 39, 40 | |
 | USB | 19, 20 | Fixed |
 | Status LED | 18 | Pulses high for about 60 µs at power-up, harmless on an LED |
@@ -295,8 +310,7 @@ same chip in tubes (PCM5102APW) were at Mouser and DigiKey. Buy the prototype's 
 
 The purchasing BOM is [production/bom/CANtina-bom.csv](production/bom/CANtina-bom.csv), exported with
 `stackup bom PCB/stackup/board.kdl --locked -o PCB/production/bom/CANtina-bom.csv`. That command exits 1
-because the 16 test pads and 4 mounting holes have no part number. They are bare copper and holes, not
-parts to buy. Every other line has one.
+because the 4 mounting holes have no part number. They aren't parts to buy. Every other line has one.
 
 ## Voltages that matter
 
@@ -317,10 +331,10 @@ regulators and the diode are generic models built from datasheet limits.
 | Check | Result |
 |---|---|
 | Input, 20 Hz to 20 kHz | Within 0.12 dB |
-| Input ground-noise rejection, source with no output resistance | 34 dB at 60 Hz and 1 kHz, 31 dB at 10 kHz |
-| Input ground-noise rejection, Amidala V2 | 36 dB at 60 Hz and 1 kHz, 33 dB at 10 kHz (6 dB with the first plan) |
+| Input ground-noise rejection, source with no output resistance | 33 dB at 60 Hz, 34 dB at 1 kHz, 29 dB at 10 kHz |
+| Input ground-noise rejection, Amidala V2 | 37 dB at 60 Hz, 38 dB at 1 kHz, 36 dB at 10 kHz (6 dB with the first plan) |
 | Output, 20 Hz to 20 kHz | Within 0.1 dB, gain -0.43 dB |
-| Output ground-noise rejection | 38 dB at 60 Hz, 52 dB at 1 kHz, 36 dB at 10 kHz |
+| Output ground-noise rejection | 38 dB at 60 Hz, 58 dB at 1 kHz, 36 dB at 10 kHz |
 | VSYS while Bluetooth switches on, 4.75 V input | 3.79 V at the lowest, with an unrealistically instant start (4.12 V with the typical 0.5 ms); +3V3 needs 3.59 V |
 | Bluetooth supply fall time after switch-off | 0.94 ms or more with up to 50 mA of load; Microchip asks for more than 0.64 ms |
 
@@ -334,7 +348,7 @@ With a shared ground, every audio cable closes a loop. The options behind the de
 
 | Where | Option | For | Against |
 |---|---|---|---|
-| Inputs | Differential: the ADC senses each jack's ground | Almost free | Rejection is limited by the source's output resistance. Simulated at 31-36 dB, against the ADC's own 56 dB typical. |
+| Inputs | Differential: the ADC senses each jack's ground | Almost free | Rejection is limited by the source's output resistance. Simulated at 29-38 dB, against the ADC's own 56 dB typical. |
 | Inputs | Transformers (e.g. Triad TY-250P) | Real isolation | Four at $6.50 each, about 18 x 23 mm apiece. The datasheet gives no distortion figure. |
 | Output | Ground-sensing driver | Cheap, small. Simulated at 36 dB or more | Depends on 1 % resistors |
 | Output | Transformers | Real isolation | Two, about $13; same size and distortion concerns |
@@ -346,12 +360,12 @@ Bring the board up in this order, on a current-limited 5 V supply:
 - [ ] Unpowered: no shorts from VSYS, +3V3, +3V3_A or +3V7_BT to ground
 - [ ] Reversed input: no current
 - [ ] First power, 200 mA limit: +3V3 and +3V3_A at 3.25-3.35 V, +3V7_BT at 0 V. Note the idle current
-- [ ] 24.576 MHz on the MCLK pad, clean edges
+- [ ] 24.576 MHz at R7 (`R_MCLK_MCU`), clean edges
 - [ ] USB: the S3 enumerates and takes firmware
 - [ ] Mutes stay low, with no pop on the output, through power-up, reset and power-down
 - [ ] Bluetooth on: +3V7_BT at 3.59-3.82 V, and its reset released 120-280 ms later. Scope VSYS for the dip
 - [ ] Bluetooth off: +3V7_BT takes more than 0.64 ms to fall, and stays near 0 V with the S3 running
-- [ ] Input noise rejection with Amidala V2 and with an HCR vocalizer, against the simulated 31-36 dB
+- [ ] Input noise rejection with Amidala V2 and with an HCR vocalizer, against the simulated 29-38 dB
 - [ ] 5 V pulled during Bluetooth playback, 50 times: the module still starts and remembers its phones
 
 Then the questions behind the design:
