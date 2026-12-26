@@ -55,15 +55,30 @@ Bluetooth audio.
 - **Module: the 16 MB N16 version.** It leaves room for two firmware copies once AAC is added, for about
   $0.30 more than the 4 MB N4. Stock on 2026-12-25: 9,500 at Mouser ($5.88), 11,928 at JLCPCB.
 
+Fallback, if one ESP32 can't keep up: **an ESP32-S3 for mixing and CAN, with a second chip for
+Bluetooth.**
+
+- The S3 keeps PunderCAN's CAN driver and updates, and Amidala already uses it. Its two I2S ports are
+  enough: one takes all four ADC channels as TDM, and the other takes Bluetooth audio in and drives the
+  DAC. That needs the Bluetooth chip to deliver 48 kHz on the board's clock.
+- The first choice for the Bluetooth chip is an original ESP32 module running the Bluetooth firmware
+  already written for the single-chip version, so SBC, AAC and resampling move over with it. The S3
+  would have to update it too.
+- About $12.50 for the pair at Mouser (2026-12-25: S3 N16R8 $6.90, original ESP32 N4 $5.60).
+- It also removes two of the risks below: a Bluetooth crash no longer stops the wired audio, and the
+  Bluetooth chip's power can be cut.
+
 Rejected:
 
+- **ESP32-C3 or C5 with a separate Bluetooth chip:** each has one I2S port, too few for four ADC
+  channels, Bluetooth audio and the DAC without extra hardware or another kind of link. Both are also
+  single-core.
 - **STM32C092** (on DroidCANBridge): one I2S, 30 KB of RAM and no FPU.
 - **STM32C562:** suitable, but no stock at Mouser, DigiKey, LCSC or JLCPCB, with the first due in March
   2027.
 - **STM32H503 with a Microchip BM83 Bluetooth module:** about $18 for the pair. The current BM83 had
   one unit in stock, and it is configured with a tool Microchip describes as Windows-based, possibly
-  for every board built. This is the fallback if the ESP32 can't keep up, perhaps with another
-  Bluetooth module.
+  for every board built. The STM32 would also need its own CAN driver and bootloader.
 - **ESP32-S31:** has Bluetooth Classic, but the two modules checked weren't listed at any of the four
   distributors.
 
