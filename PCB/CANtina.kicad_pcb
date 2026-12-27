@@ -52275,7 +52275,7 @@
 				)
 			)
 		)
-		(property "Value" "PCM5102A"
+		(property "Value" "PCM5102APWR | Texas Instruments | TSSOP-20 | Approved substitutes in order: PCM5102APW then PCM5102AQPWRQ1 then PCM5100APWR then PCM5100APW"
 			(at 0 4.2 180)
 			(layer "F.Fab")
 			(uuid "12f8b43c-d8c1-437f-b0d9-b1cb6f9b484f")
@@ -52401,6 +52401,17 @@
 				(font
 					(size 1.27 1.27)
 					(thickness 0.15)
+				)
+			)
+		)
+		(property "Stackup Why" "approved substitutes fit the same footprint with no other change; see parts.kdl"
+			(at 0 -2 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "59004510-e0c7-48cd-ab89-48a7424ceee1")
+			(effects
+				(font
+					(size 1.27 1.27)
 				)
 			)
 		)

@@ -708,6 +708,10 @@ part asfl1 {
 // ±10 µA, failsafe Schmitt (p. 7); AVDD/CPVDD 22 mA and DVDD 9 mA at fS = 96 kHz (pp. 9-10).
 // With SCK held low the internal PLL derives the system clock from BCK (9.3.5.3, p. 25). KiCad
 // has no PCM510x symbol.
+// Approved substitutes, in order (same datasheet, PW package, pinout, 2.1 Vrms output and logic levels):
+// PCM5102APW, the same chip in tubes; PCM5102AQPWRQ1, automotive, 112 dB, gain error ±7 % instead of
+// ±6 % (p. 9); PCM5100APWR and its tube version PCM5100APW, 100 dB. The placement's bom_value repeats
+// them, because that is the text the fab reads.
 part pcm5102a {
     symbol "Audio:PCM5102A"
     reference U

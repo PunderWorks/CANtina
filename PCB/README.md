@@ -258,7 +258,9 @@ adding any.
 - **DC blocking capacitors** on the DRV632 inputs. The PCM5102A has no DC offset to block, but TI calls
   them required (SLOS681C, 9.3.5).
 - **Firmware notes:** a 2 Vrms source fills half of the ADC's differential range, so set its gain to
-  +6 dB. The output stage inverts both channels.
+  +6 dB. The output stage inverts both channels. The limiter must hold the output to -0.5 dBFS or less: the
+  DAC's gain can be 6 % high (7 % for the automotive substitute; SLAS859C, 8.5), which at full scale would
+  reach the DRV632's clipping limit.
 
 ### Power (2026-12-26)
 
@@ -323,6 +325,19 @@ AP2112K, TLV1117LV33, USBLC6-2SC6 and NUP2105L under the same part numbers.
 **The PCM5102A is the supply risk.** Mouser's stock fell from 2,446 to 1,951 in a day, and only 1,113 of the
 same chip in tubes (PCM5102APW) were at Mouser and DigiKey. Buy the prototype's early.
 
+These substitutes are approved, in this order. They share its datasheet (SLAS859C), package, pinout, output
+level and logic levels, so nothing else changes. U6's Value in the BOM lists them for the fab.
+
+| Substitute | Difference | Mouser | DigiKey | LCSC |
+|---|---|---|---|---|
+| PCM5102APW | The same chip in tubes | 144 | 961 | 0 |
+| PCM5102AQPWRQ1 | Automotive grade, 112 dB, gain error ±7 % instead of ±6 % | 660 | 375 | 0 |
+| PCM5100APWR | 100 dB instead of 112 dB | 2,861 | 0 | 496 |
+| PCM5100APW | The same, in tubes | 232 | 7,345 | 110 |
+
+Stock is from 2026-12-26. For a larger run, recheck it and consider the PCM5100A, after comparing the two by
+ear on a prototype.
+
 The purchasing BOM is [production/bom/CANtina-bom.csv](production/bom/CANtina-bom.csv), exported with
 `stackup bom PCB/stackup/board.kdl --locked -o PCB/production/bom/CANtina-bom.csv`. That command exits 1
 because the 4 mounting holes have no part number. They aren't parts to buy. Every other line has one.
@@ -332,7 +347,8 @@ because the 4 mounting holes have no part number. They aren't parts to buy. Ever
 | Node | Value | Limit | Source |
 |---|---|---|---|
 | ADC pin, 2.1 Vrms source plus 0.3 V of ground noise | -1.33 to 4.62 V | -1.7 to 5.0 V | Simulated; PCM1865 7.1 |
-| DRV632 output at DAC full scale | ±2.84 V, ±2.94 V with 0.1 V of ground noise | -3.0 / +3.1 V | Simulated; DRV632 7.5 |
+| DRV632 output at DAC full scale | ±2.84 V, ±2.94 V with 0.1 V of ground noise | -3.0 / +3.1 V | Simulated with exact DAC gain; DRV632 7.5 |
+| DRV632 output at -0.5 dBFS, DAC gain 7 % high, 0.1 V of ground noise | -2.96 to 2.97 V | -3.0 / +3.1 V | Simulated; DRV632 7.5 |
 | BM83 supply | 3.59-3.82 V | 3.2-4.2 V, 4.3 V absolute maximum | 0.55 V reference, 1 % resistors |
 | Bluetooth enable, S3 in reset | 0 V through 10 kΩ | off below 0.3 V | TLV758P 5.5 |
 | Mutes, S3 in reset | 0 V through 10 kΩ | DAC low below 0.99 V, DRV632 below 1.32 V | Datasheets |

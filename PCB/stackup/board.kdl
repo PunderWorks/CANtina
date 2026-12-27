@@ -416,7 +416,7 @@ design cantina {
     // ── Output ───────────────────────────────────────────────────────────────────────────
     // PCM5102A as on Amidala V2: SCK, FMT, FLT and DEMP low, so I2S format with the chip's PLL
     // running from BCK. XSMT has a pull-down: muted until firmware starts.
-    place pcm5102a U_DAC avdd=U_3V3A.out cpvdd=U_3V3A.out dvdd=U_3V3.out
+    place pcm5102a U_DAC avdd=U_3V3A.out cpvdd=U_3V3A.out dvdd=U_3V3.out bom_value="PCM5102APWR | Texas Instruments | TSSOP-20 | Approved substitutes in order: PCM5102APW then PCM5102AQPWRQ1 then PCM5100APWR then PCM5100APW" note="approved substitutes fit the same footprint with no other change; see parts.kdl"
     place decouple C_DAC_AVDD node=U_DAC.AVDD rail=U_DAC.avdd value="100nF" anchor=U_DAC.AVDD
     place bulk C_DAC_AVDD_BULK node=U_DAC.AVDD rail=U_DAC.avdd value="10µF" footprint="Capacitor_SMD:C_0805_2012Metric" anchor=U_DAC.AVDD
     // AVDD's 10 µF also serves CPVDD: same rail, same chip.

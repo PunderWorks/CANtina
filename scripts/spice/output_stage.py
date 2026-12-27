@@ -78,6 +78,13 @@ def main():
         lo, hi = min(tr["out"]), max(tr["out"])
         rows.append((f"full scale, {abs(vn)} V peak ground noise", lo > VOL + 0.005 and hi < VOH - 0.005,
                      f"driver {lo:.2f} to {hi:.2f} V (clips at {VOL} / {VOH})"))
+    # The DAC's gain error is up to 6 %, or 7 % for the automotive substitute (SLAS859C, 8.5), so firmware
+    # limits its output to -0.5 dBFS. Both at once, with ground noise.
+    peak = 2.1 * math.sqrt(2) * 1.07 * 10 ** (-0.5 / 20)
+    tr = sim.run(netlist(1000, peak, -0.1, a.lift), ["out"])
+    lo, hi = min(tr["out"]), max(tr["out"])
+    rows.append(("-0.5 dBFS, DAC gain +7 %, 0.1 V noise", lo > VOL + 0.005 and hi < VOH - 0.005,
+                 f"driver {lo:.2f} to {hi:.2f} V (clips at {VOL} / {VOH})"))
     return report(rows)
 
 
