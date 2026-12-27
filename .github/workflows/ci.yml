@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       pcb: ${{ github.event_name != 'pull_request' || steps.filter.outputs.pcb == 'true' }}
+      scripts: ${{ github.event_name != 'pull_request' || steps.filter.outputs.scripts == 'true' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -27,6 +28,9 @@ jobs:
               - 'ci/**'
               - 'manifest.kdl'
               - 'scripts/spice/**'
+              - '.github/workflows/ci.yml'
+            scripts:
+              - 'scripts/pcb/**'
               - '.github/workflows/ci.yml'
 
   # ── Stackup hardware design ───────────────────────────────────────────────
@@ -130,6 +134,21 @@ jobs:
           python3 bt_power.py & c=$!
           wait $a && wait $b && wait $c
 
+  # ── Board helper scripts ──────────────────────────────────────────────────
+  # Unit tests for the plain logic in scripts/pcb (the production export's BOM and placement
+  # filtering, rotations and cross-checks). Standard library only; no KiCad needed.
+  scripts:
+    name: Script Tests
+    needs: changes
+    if: needs.changes.outputs.scripts == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s scripts/pcb -v
+
   # ── Single required check ─────────────────────────────────────────────────
   # The one status check to require on main. Jobs above may be skipped when a
   # PR doesn't touch their area; this job always runs and fails if any job
@@ -138,7 +157,7 @@ jobs:
   ci-result:
     name: CI Result
     if: always()
-    needs: [changes, stackup]
+    needs: [changes, stackup, scripts]
     runs-on: ubuntu-latest
 
     steps:

@@ -22,10 +22,12 @@ Anything marked open there has not been decided: ask rather than assume.
 - `PCB/` — hardware. `PCB/stackup/` holds the Stackup design, `PCB/datasheets/` the manufacturer
   datasheets (fetched with the `pcb-design` skill's `datasheet.py`), and the KiCad project
   (`CANtina.*`) beside them. `PCB/libraries/` holds the project's own footprints.
+- `scripts/pcb/` — `export_production.py` regenerates the PCBWay and JLCPCB files. Run it after any change to
+  the board or the KDL, and commit the files with that change.
 - `scripts/spice/` — circuit simulations. Rerun them after changing a value they copy from `board.kdl`.
 - `ci/` — the Cargo-locked Stackup CLI (`ci/stackup/`), the PCB sync check (`check_pcb_sync.py`) and
   the KiCad installer for GitHub runners (`install_kicad.sh`). `.github/workflows/ci.yml`
-  runs both, plus the simulations. Add every new job to `CI Result`, the one required check.
+  runs both, plus the simulations and the script tests. Add every new job to `CI Result`, the one required check.
 - `src/`, `test/`, `platformio.ini` — firmware (PlatformIO, C++, ESP32-S3). Not started yet.
 
 ## Git workflow
