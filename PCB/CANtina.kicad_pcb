@@ -31496,11 +31496,11 @@
 	(footprint "BOM_Only_JumperShunt"
 		(layer "F.Cu")
 		(uuid "4e9fde25-baf2-4026-b41c-3167c499919b")
-		(at 156.8 127.6)
+		(at 138.88 128.5 90)
 		(descr "BOM-only placeholder for a loose 2.54 mm jumper shunt: no pads, no courtyard, Fab outline only. Placed beside the header it fits.")
 		(tags "BOM only jumper shunt")
 		(property "Reference" "SH2"
-			(at 0 -2 0)
+			(at 0 -2 90)
 			(layer "F.Fab")
 			(uuid "623bee8b-992b-40ba-83f9-4a02186658ac")
 			(effects
@@ -31511,7 +31511,7 @@
 			)
 		)
 		(property "Value" "Jumper shunt for 2.54mm PinHeader"
-			(at 0 2 0)
+			(at 0 2 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "04a792e9-13ea-4221-811c-7a5cd00efc42")
@@ -31523,7 +31523,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 0 0 0)
+			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -31535,7 +31535,7 @@
 			)
 		)
 		(property "Description" "2.54 mm jumper shunt (BOM only)"
-			(at 0 0 0)
+			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -31547,7 +31547,7 @@
 			)
 		)
 		(property "MF" "Würth Elektronik"
-			(at 0 2 0)
+			(at 0 2 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "7310e835-4cbb-4895-b831-4a744292091d")
@@ -31559,7 +31559,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "60900213421"
-			(at 0 2 0)
+			(at 0 2 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "add46669-5960-4bec-b153-57da54f57aa5")
@@ -31571,7 +31571,7 @@
 			)
 		)
 		(property "Mouser" "710-60900213421"
-			(at 0 2 0)
+			(at 0 2 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "d12c1014-ee97-4398-a855-27a61360978f")
@@ -31583,7 +31583,7 @@
 			)
 		)
 		(property "DigiKey" "732-2678-ND"
-			(at 0 2 0)
+			(at 0 2 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "bea4d436-0b63-4b5c-8ac3-6bc888de230d")
@@ -31595,7 +31595,7 @@
 			)
 		)
 		(property "Stackup Path" "SH_TERM"
-			(at 0 2 0)
+			(at 0 2 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "d33400d8-007d-4f6c-bfaa-d24151c22b6d")
@@ -31607,7 +31607,7 @@
 			)
 		)
 		(property "Stackup Source" "PCB/stackup/board.kdl:655"
-			(at 0 2 0)
+			(at 0 2 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "8e1a8171-25a3-4ec0-a3b6-cddc669774e2")
@@ -31619,7 +31619,7 @@
 			)
 		)
 		(property "Stackup Why" "For J_TERM: fit only on boards at the ends of the CAN bus"
-			(at 0 2 0)
+			(at 0 2 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "e7fd78a7-b97f-4ac6-9beb-e03e7fb3db55")
@@ -31631,7 +31631,7 @@
 			)
 		)
 		(property "Stackup Hand Excluded" "exclude_from_bom"
-			(at 0 2 0)
+			(at 0 2 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "771a991c-111f-4a69-93c5-f2b7f8d7f125")
@@ -53893,11 +53893,11 @@
 	(footprint "BOM_Only_JumperShunt"
 		(layer "F.Cu")
 		(uuid "db040f40-c6d5-481f-892f-4e6b4135a772")
-		(at 161.2 124)
+		(at 158.97 126.5 90)
 		(descr "BOM-only placeholder for a loose 2.54 mm jumper shunt: no pads, no courtyard, Fab outline only. Placed beside the header it fits.")
 		(tags "BOM only jumper shunt")
 		(property "Reference" "SH1"
-			(at 0 -2 0)
+			(at 0 -2 90)
 			(layer "F.Fab")
 			(uuid "432a9503-eb3a-40b8-beca-4062649dbb80")
 			(effects
@@ -53908,7 +53908,7 @@
 			)
 		)
 		(property "Value" "Jumper shunt for 2.54mm PinHeader"
-			(at 0 2 0)
+			(at 0 2 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "49a396bd-2548-464c-b323-9ad26f27b387")
@@ -53920,7 +53920,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 0 0 0)
+			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -53932,7 +53932,7 @@
 			)
 		)
 		(property "Description" "2.54 mm jumper shunt (BOM only)"
-			(at 0 0 0)
+			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -53944,7 +53944,7 @@
 			)
 		)
 		(property "MF" "Würth Elektronik"
-			(at 0 2 0)
+			(at 0 2 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "d93a2038-5613-496b-9742-a82435b6ad89")
@@ -53956,7 +53956,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "60900213421"
-			(at 0 2 0)
+			(at 0 2 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "b835a411-d8a5-4813-a79f-41804a23ca3c")
@@ -53968,7 +53968,7 @@
 			)
 		)
 		(property "Mouser" "710-60900213421"
-			(at 0 2 0)
+			(at 0 2 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "f263a66c-193f-4847-885d-612dbadcd2ec")
@@ -53980,7 +53980,7 @@
 			)
 		)
 		(property "DigiKey" "732-2678-ND"
-			(at 0 2 0)
+			(at 0 2 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "d4f3b78d-12ce-492b-8ca5-0c642a0b94b1")
@@ -53992,7 +53992,7 @@
 			)
 		)
 		(property "Stackup Path" "SH_VIO"
-			(at 0 2 0)
+			(at 0 2 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "d49bb016-a96f-4321-9a72-462253b85b32")
@@ -54004,7 +54004,7 @@
 			)
 		)
 		(property "Stackup Source" "PCB/stackup/board.kdl:654"
-			(at 0 2 0)
+			(at 0 2 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "6892ad7a-b1a8-4d91-a0e2-9e23e08d8087")
@@ -54016,7 +54016,7 @@
 			)
 		)
 		(property "Stackup Why" "For J_VIO: 1-2 = 3.3 V UART (default), 2-3 = 5 V UART"
-			(at 0 2 0)
+			(at 0 2 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "9bff4911-dc76-4f03-ad86-6815899cf9ec")
@@ -54028,7 +54028,7 @@
 			)
 		)
 		(property "Stackup Hand Excluded" "exclude_from_bom"
-			(at 0 2 0)
+			(at 0 2 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "9869b01f-4214-427f-8778-7738d37c3102")
