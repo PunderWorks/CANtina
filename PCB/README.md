@@ -209,6 +209,8 @@ The first placement, 80 x 70 mm, was too tight to route.
   layer's trace keep-out. So the board needs no filled or capped vias.
 - **Fiducials:** three on the top (1 mm copper, 2 mm mask opening), added in KiCad like the logo. They aren't in
   the Stackup design.
+- **QR code:** 9 mm, on the top beside the BM83, linking to github.com/PunderWorks/CANtina. It's a KiCad barcode
+  object. Keep vias and parts 1 mm away from it.
 - All parts are on the top. The mounting holes are M3, 4 mm in from each edge (82 x 72 mm apart).
 
 ### Routing (2026-12-26)

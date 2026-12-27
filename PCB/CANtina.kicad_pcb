@@ -59498,6 +59498,18 @@
 			)
 		)
 	)
+	(barcode
+		(at 132.25 74 0)
+		(layer "F.SilkS")
+		(size 9 9)
+		(text "HTTPS://GITHUB.COM/PUNDERWORKS/CANTINA")
+		(text_height 1)
+		(type qr)
+		(ecc_level L)
+		(hide yes)
+		(knockout no)
+		(uuid "47336385-2afd-4820-82d0-d4c5d6f2da5c")
+	)
 	(segment
 		(start 122.3 130.95)
 		(end 123 130.95)
