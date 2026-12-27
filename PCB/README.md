@@ -5,8 +5,8 @@ from it and never wired by hand. Manufacturer datasheets go in `datasheets/`, wi
 `datasheets/manifest.json`.
 
 Status (2026-12-26): the circuit is designed, and its input, output and Bluetooth supply are simulated.
-Every part is placed on the KiCad board, and nothing is routed yet. The first board is the prototype, and
-firmware starts once it exists.
+The KiCad board is placed and routed, with no DRC errors, and hasn't been ordered. The first board is the
+prototype, and firmware starts once it exists.
 
 ## Requirements
 
@@ -202,10 +202,25 @@ The first placement, 80 x 70 mm, was too tight to route.
 - **Top edge:** the BM83, with its antenna hanging 10 mm off the board, as Microchip recommends
   (DS70005402H, Figure 7-5). The board is 90 x 90 mm overall. The mount must protect the overhang and keep
   metal 15 mm away from it.
-- **Under the BM83:** solid ground on layer 2, and no traces on the top layer (DS70005402H, 7.2).
-- **BM83 footprint:** a project copy of KiCad's that allows vias under the module. Pads 56 and 57 are ground
-  and need a via in each.
+- **Under the BM83:** solid ground on layer 2, and no traces on the top layer (DS70005402H, 7.2). The one
+  gap is a 5 x 4 mm cutout in every layer under the module's RF test pad (Figures 7-6 and 8-2).
+- **BM83 footprint:** a project copy of KiCad's that allows vias under the module. Pads 56 and 57 are ground.
+  Their vias sit beside the pads, under solder mask, on short ground traces through notches in the top
+  layer's trace keep-out. So the board needs no filled or capped vias.
+- **Fiducials:** three on the top (1 mm copper, 2 mm mask opening), added in KiCad like the logo. They aren't in
+  the Stackup design.
 - All parts are on the top. The mounting holes are M3, 4 mm in from each edge (82 x 72 mm apart).
+
+### Routing (2026-12-26)
+
+- **Ground:** inner layer 1 is unbroken ground, with no traces. Traces cut the top pour into pieces, so every
+  ground pad has its own via to that layer close by.
+- **Power layer:** inner layer 2 is split between +3V3, +3V3_A, +3V7_BT and VSYS. VSYS is two pours. The gap
+  between them, below U1, carries nearly all the +3V3 current, so keep it open.
+- **USB:** D- uses channel 1 of the ESD chip (U3) and D+ channel 2, so the pair reaches the S3 without crossing.
+  The S3's USB pins are fixed and can't be swapped to help the layout.
+- **USB power:** VSYS from USB runs through about 60 mm of 0.8 mm trace on inner layer 2. That's fine for the
+  bench, and loses about 0.08 V at 1 A.
 
 ### Fewer small parts, no test pads (2026-12-26)
 
@@ -243,7 +258,9 @@ adding any.
 - **DC blocking capacitors** on the DRV632 inputs. The PCM5102A has no DC offset to block, but TI calls
   them required (SLOS681C, 9.3.5).
 - **Firmware notes:** a 2 Vrms source fills half of the ADC's differential range, so set its gain to
-  +6 dB. The output stage inverts both channels.
+  +6 dB. The output stage inverts both channels. The limiter must hold the output to -0.5 dBFS or less: the
+  DAC's gain can be 6 % high (7 % for the automotive substitute; SLAS859C, 8.5), which at full scale would
+  reach the DRV632's clipping limit.
 
 ### Power (2026-12-26)
 
@@ -261,7 +278,7 @@ and the audio chips put about 45 µF there. The AP2112K does the same job on Ami
 The BM83 accepts 3.2-4.2 V, so it still runs on weak USB. Microchip recommends a 2.93 V open-drain reset
 chip when it isn't run from a battery (DS70005402H, 6.2): TLV803S.
 
-### ESP32-S3 pins (2026-12-26, draft until routed)
+### ESP32-S3 pins (2026-12-26)
 
 | Use | GPIO | Note |
 |---|---|---|
@@ -308,6 +325,19 @@ AP2112K, TLV1117LV33, USBLC6-2SC6 and NUP2105L under the same part numbers.
 **The PCM5102A is the supply risk.** Mouser's stock fell from 2,446 to 1,951 in a day, and only 1,113 of the
 same chip in tubes (PCM5102APW) were at Mouser and DigiKey. Buy the prototype's early.
 
+These substitutes are approved, in this order. They share its datasheet (SLAS859C), package, pinout, output
+level and logic levels, so nothing else changes. U6's Value in the BOM lists them for the fab.
+
+| Substitute | Difference | Mouser | DigiKey | LCSC |
+|---|---|---|---|---|
+| PCM5102APW | The same chip in tubes | 144 | 961 | 0 |
+| PCM5102AQPWRQ1 | Automotive grade, 112 dB, gain error ±7 % instead of ±6 % | 660 | 375 | 0 |
+| PCM5100APWR | 100 dB instead of 112 dB | 2,861 | 0 | 496 |
+| PCM5100APW | The same, in tubes | 232 | 7,345 | 110 |
+
+Stock is from 2026-12-26. For a larger run, recheck it and consider the PCM5100A, after comparing the two by
+ear on a prototype.
+
 The purchasing BOM is [production/bom/CANtina-bom.csv](production/bom/CANtina-bom.csv), exported with
 `stackup bom PCB/stackup/board.kdl --locked -o PCB/production/bom/CANtina-bom.csv`. That command exits 1
 because the 4 mounting holes have no part number. They aren't parts to buy. Every other line has one.
@@ -317,7 +347,8 @@ because the 4 mounting holes have no part number. They aren't parts to buy. Ever
 | Node | Value | Limit | Source |
 |---|---|---|---|
 | ADC pin, 2.1 Vrms source plus 0.3 V of ground noise | -1.33 to 4.62 V | -1.7 to 5.0 V | Simulated; PCM1865 7.1 |
-| DRV632 output at DAC full scale | ±2.84 V, ±2.94 V with 0.1 V of ground noise | -3.0 / +3.1 V | Simulated; DRV632 7.5 |
+| DRV632 output at DAC full scale | ±2.84 V, ±2.94 V with 0.1 V of ground noise | -3.0 / +3.1 V | Simulated with exact DAC gain; DRV632 7.5 |
+| DRV632 output at -0.5 dBFS, DAC gain 7 % high, 0.1 V of ground noise | -2.96 to 2.97 V | -3.0 / +3.1 V | Simulated; DRV632 7.5 |
 | BM83 supply | 3.59-3.82 V | 3.2-4.2 V, 4.3 V absolute maximum | 0.55 V reference, 1 % resistors |
 | Bluetooth enable, S3 in reset | 0 V through 10 kΩ | off below 0.3 V | TLV758P 5.5 |
 | Mutes, S3 in reset | 0 V through 10 kΩ | DAC low below 0.99 V, DRV632 below 1.32 V | Datasheets |

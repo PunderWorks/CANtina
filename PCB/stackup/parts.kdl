@@ -284,7 +284,7 @@ part esp32-s3-wroom-1u-n16r8 {
 
     // Grounded thermal pad 41. KiCad’s footprint includes a large pad and nine plated holes,
     // all numbered 41.
-    package module footprint="RF_Module:ESP32-S3-WROOM-1U" {
+    package module footprint="CANtina:ESP32-S3-WROOM-1U" {
         pad GND 1
         pad "3V3" 2
         pad EN 3
@@ -440,14 +440,15 @@ part esp32-s3-wroom-1u-n16r8 {
 // 4.3 V (Tables 9-1 and 9-2, p. 58); footprint Figure 8-2 (p. 57), which KiCad's
 // RF_Module:Microchip_BM83 matches on every pad, including ground pads 56 and 57. CANtina:Microchip_BM83
 // is a copy that allows vias under the module: KiCad's bans them, which leaves 56 and 57 with no legal
-// connection, and Microchip asks for ground vias there (7.2). SYS_PWR and
+// connection, and Microchip asks for ground vias there (7.2). The copy also allows top copper beside 56
+// and 57, so their vias sit outside the pads, and bans copper under the RF test pad. SYS_PWR and
 // VDD_IO are outputs for the module's own use: do not connect them. VDD_IO is about 3.1-3.3 V.
 // KiCad has no BM83 symbol, so this uses a 50-pin connector symbol. Microchip gives no peak supply
 // current; 150 mA is an allowance for its Class 1 (+10 dBm) transmitter.
 part bm83 {
     symbol "Connector_Generic:Conn_02x25_Counter_Clockwise"
     reference U
-    value "BM83SM1-00TB"
+    value "BM83SM1-00TB 15x32mm module"
     datasheet "https://ww1.microchip.com/downloads/aemDocuments/documents/WSG/ProductDocuments/DataSheets/BM83-Bluetooth-Stereo-Audio-Module-Data-Sheet-DS70005402.pdf"
     description "Bluetooth 5 stereo audio module, SBC and AAC, I2S and UART, PCB antenna, Audio Transceiver firmware"
     manufacturer "Microchip Technology"
@@ -707,6 +708,10 @@ part asfl1 {
 // ±10 µA, failsafe Schmitt (p. 7); AVDD/CPVDD 22 mA and DVDD 9 mA at fS = 96 kHz (pp. 9-10).
 // With SCK held low the internal PLL derives the system clock from BCK (9.3.5.3, p. 25). KiCad
 // has no PCM510x symbol.
+// Approved substitutes, in order (same datasheet, PW package, pinout, 2.1 Vrms output and logic levels):
+// PCM5102APW, the same chip in tubes; PCM5102AQPWRQ1, automotive, 112 dB, gain error ±7 % instead of
+// ±6 % (p. 9); PCM5100APWR and its tube version PCM5100APW, 100 dB. The placement's bom_value repeats
+// them, because that is the text the fab reads.
 part pcm5102a {
     symbol "Audio:PCM5102A"
     reference U
