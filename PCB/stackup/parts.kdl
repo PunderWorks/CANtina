@@ -440,14 +440,15 @@ part esp32-s3-wroom-1u-n16r8 {
 // 4.3 V (Tables 9-1 and 9-2, p. 58); footprint Figure 8-2 (p. 57), which KiCad's
 // RF_Module:Microchip_BM83 matches on every pad, including ground pads 56 and 57. CANtina:Microchip_BM83
 // is a copy that allows vias under the module: KiCad's bans them, which leaves 56 and 57 with no legal
-// connection, and Microchip asks for ground vias there (7.2). SYS_PWR and
+// connection, and Microchip asks for ground vias there (7.2). The copy also allows top copper beside 56
+// and 57, so their vias sit outside the pads, and bans copper under the RF test pad. SYS_PWR and
 // VDD_IO are outputs for the module's own use: do not connect them. VDD_IO is about 3.1-3.3 V.
 // KiCad has no BM83 symbol, so this uses a 50-pin connector symbol. Microchip gives no peak supply
 // current; 150 mA is an allowance for its Class 1 (+10 dBm) transmitter.
 part bm83 {
     symbol "Connector_Generic:Conn_02x25_Counter_Clockwise"
     reference U
-    value "BM83SM1-00TB"
+    value "BM83SM1-00TB 15x32mm module"
     datasheet "https://ww1.microchip.com/downloads/aemDocuments/documents/WSG/ProductDocuments/DataSheets/BM83-Bluetooth-Stereo-Audio-Module-Data-Sheet-DS70005402.pdf"
     description "Bluetooth 5 stereo audio module, SBC and AAC, I2S and UART, PCB antenna, Audio Transceiver firmware"
     manufacturer "Microchip Technology"

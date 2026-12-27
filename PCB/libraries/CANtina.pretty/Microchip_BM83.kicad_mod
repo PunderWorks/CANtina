@@ -865,13 +865,14 @@
 	(zone
 		(layer "F.Cu")
 		(uuid "94656e76-bfb7-4c05-b8dc-70cae834a4da")
+		(name "BM83 no top pour")
 		(hatch edge 0.5)
 		(connect_pads
 			(clearance 0)
 		)
 		(min_thickness 0.25)
 		(keepout
-			(tracks not_allowed)
+			(tracks allowed)
 			(vias allowed)
 			(pads allowed)
 			(copperpour not_allowed)
@@ -890,6 +891,68 @@
 			(pts
 				(xy -6.3 -6) (xy -6.3 14.6) (xy -7.5 14.6) (xy -7.5 16) (xy -5 16) (xy -5 14.8) (xy 5 14.8) (xy 5 16)
 				(xy 7.5 16) (xy 7.5 14.6) (xy 6.3 14.6) (xy 6.3 -6)
+			)
+		)
+	)
+	(zone
+		(layer "F.Cu")
+		(uuid "5b0f6f0e-6d0a-4c4e-9a51-0c6a3f1f7a01")
+		(name "BM83 no top traces")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.25)
+		(keepout
+			(tracks not_allowed)
+			(vias allowed)
+			(pads allowed)
+			(copperpour allowed)
+			(footprints allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(fill
+			(thermal_gap 0.5)
+			(thermal_bridge_width 0.5)
+			(island_removal_mode 0)
+		)
+		(polygon
+			(pts
+				(xy -6.3 -6) (xy -6.3 14.6) (xy -7.5 14.6) (xy -7.5 16) (xy -5 16) (xy -5 14.8) (xy 5 14.8) (xy 5 16) (xy 7.5 16) (xy 7.5 14.6) (xy 6.3 14.6) (xy 6.3 6.5) (xy 2.95 6.5) (xy 2.95 3.7) (xy 6.3 3.7) (xy 6.3 -6) (xy -0.9 -6) (xy -0.9 -4.15) (xy -5.7 -4.15) (xy -5.7 -6)
+			)
+		)
+	)
+	(zone
+		(layers "F.Cu" "B.Cu" "In1.Cu" "In2.Cu")
+		(uuid "5b0f6f0e-6d0a-4c4e-9a51-0c6a3f1f7a02")
+		(name "BM83 RF test pad cutout")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.25)
+		(keepout
+			(tracks not_allowed)
+			(vias not_allowed)
+			(pads allowed)
+			(copperpour not_allowed)
+			(footprints allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(fill
+			(thermal_gap 0.5)
+			(thermal_bridge_width 0.5)
+			(island_removal_mode 0)
+		)
+		(polygon
+			(pts
+				(xy 1.4 -6) (xy 6.4 -6) (xy 6.4 -2) (xy 1.4 -2)
 			)
 		)
 	)

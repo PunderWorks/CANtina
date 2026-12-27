@@ -202,10 +202,13 @@ The first placement, 80 x 70 mm, was too tight to route.
 - **Top edge:** the BM83, with its antenna hanging 10 mm off the board, as Microchip recommends
   (DS70005402H, Figure 7-5). The board is 90 x 90 mm overall. The mount must protect the overhang and keep
   metal 15 mm away from it.
-- **Under the BM83:** solid ground on layer 2, and no traces on the top layer (DS70005402H, 7.2).
-- **BM83 footprint:** a project copy of KiCad's that allows vias under the module. Pads 56 and 57 are ground
-  and connect through 0.6 mm vias with 0.3 mm holes in the pads. Filled and capped vias are better there if
-  the fab offers them cheaply.
+- **Under the BM83:** solid ground on layer 2, and no traces on the top layer (DS70005402H, 7.2). The one
+  gap is a 5 x 4 mm cutout in every layer under the module's RF test pad (Figures 7-6 and 8-2).
+- **BM83 footprint:** a project copy of KiCad's that allows vias under the module. Pads 56 and 57 are ground.
+  Their vias sit beside the pads, under solder mask, on short ground traces through notches in the top
+  layer's trace keep-out. So the board needs no filled or capped vias.
+- **Fiducials:** three on the top (1 mm copper, 2 mm mask opening), added in KiCad like the logo. They aren't in
+  the Stackup design.
 - All parts are on the top. The mounting holes are M3, 4 mm in from each edge (82 x 72 mm apart).
 
 ### Routing (2026-12-26)
