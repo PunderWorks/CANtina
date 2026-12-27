@@ -264,9 +264,9 @@ design cantina {
     circuit R_SHIELD.b C_SHIELD.b J_PWR.2
     connect usb from=J_USB to=U_MCU
     place usblc6 U_USB_ESD package=sot23-6 lcsc=C7519 vbus=J_USB.vbus
-    connect usb from=J_USB to=U_USB_ESD
-    set U_MCU.USB_D+ net.name "USB_DP"
-    set U_MCU.USB_D- net.name "USB_DM"
+    // D- on channel 1 and D+ on channel 2 (they're identical), so the pair doesn't cross on the way to U_MCU.
+    circuit J_USB.D- U_USB_ESD.IO1 name="USB_DM"
+    circuit J_USB.D+ U_USB_ESD.IO2 name="USB_DP"
 
     // ── MCU ──────────────────────────────────────────────────────────────────────────────
     // The part's default blocks add its supply capacitors, the EN pull-up and delay, and the GPIO0

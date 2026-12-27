@@ -5,8 +5,8 @@ from it and never wired by hand. Manufacturer datasheets go in `datasheets/`, wi
 `datasheets/manifest.json`.
 
 Status (2026-12-26): the circuit is designed, and its input, output and Bluetooth supply are simulated.
-Every part is placed on the KiCad board, and nothing is routed yet. The first board is the prototype, and
-firmware starts once it exists.
+The KiCad board is placed and routed, with no DRC errors, and hasn't been ordered. The first board is the
+prototype, and firmware starts once it exists.
 
 ## Requirements
 
@@ -204,8 +204,20 @@ The first placement, 80 x 70 mm, was too tight to route.
   metal 15 mm away from it.
 - **Under the BM83:** solid ground on layer 2, and no traces on the top layer (DS70005402H, 7.2).
 - **BM83 footprint:** a project copy of KiCad's that allows vias under the module. Pads 56 and 57 are ground
-  and need a via in each.
+  and connect through 0.6 mm vias with 0.3 mm holes in the pads. Filled and capped vias are better there if
+  the fab offers them cheaply.
 - All parts are on the top. The mounting holes are M3, 4 mm in from each edge (82 x 72 mm apart).
+
+### Routing (2026-12-26)
+
+- **Ground:** inner layer 1 is unbroken ground, with no traces. Traces cut the top pour into pieces, so every
+  ground pad has its own via to that layer close by.
+- **Power layer:** inner layer 2 is split between +3V3, +3V3_A, +3V7_BT and VSYS. VSYS is two pours. The gap
+  between them, below U1, carries nearly all the +3V3 current, so keep it open.
+- **USB:** D- uses channel 1 of the ESD chip (U3) and D+ channel 2, so the pair reaches the S3 without crossing.
+  The S3's USB pins are fixed and can't be swapped to help the layout.
+- **USB power:** VSYS from USB runs through about 60 mm of 0.8 mm trace on inner layer 2. That's fine for the
+  bench, and loses about 0.08 V at 1 A.
 
 ### Fewer small parts, no test pads (2026-12-26)
 
@@ -261,7 +273,7 @@ and the audio chips put about 45 µF there. The AP2112K does the same job on Ami
 The BM83 accepts 3.2-4.2 V, so it still runs on weak USB. Microchip recommends a 2.93 V open-drain reset
 chip when it isn't run from a battery (DS70005402H, 6.2): TLV803S.
 
-### ESP32-S3 pins (2026-12-26, draft until routed)
+### ESP32-S3 pins (2026-12-26)
 
 | Use | GPIO | Note |
 |---|---|---|
