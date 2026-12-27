@@ -5,7 +5,8 @@ from it and never wired by hand. Manufacturer datasheets go in `datasheets/`, wi
 `datasheets/manifest.json`.
 
 Status (2026-12-26): the circuit is designed, and its input, output and Bluetooth supply are simulated.
-The KiCad board is placed and routed, with no DRC errors, and hasn't been ordered. The first board is the
+The KiCad board is placed and routed, with no DRC errors. Its production files are ready, and it hasn't been
+ordered. The first board is the
 prototype, and firmware starts once it exists.
 
 ## Requirements
@@ -345,6 +346,46 @@ ear on a prototype.
 The purchasing BOM is [production/bom/CANtina-bom.csv](production/bom/CANtina-bom.csv), exported with
 `stackup bom PCB/stackup/board.kdl --locked -o PCB/production/bom/CANtina-bom.csv`. That command exits 1
 because the 4 mounting holes have no part number. They aren't parts to buy. Every other line has one.
+
+## Production files
+
+Upload one set, for whichever fab makes the board:
+
+| Fab | File | Use |
+|---|---|---|
+| PCBWay | [`CANtina.kicad_pcb.zip`](CANtina.kicad_pcb.zip) | The whole order in one file, as PCBWay's KiCad plugin makes it: Gerbers, drills, netlist, `PCBWay_bom.csv` and `PCBWay_positions.csv` |
+| JLCPCB | `production/jlcpcb/CANtina_1_0.zip` | Gerbers and drills from the Fabrication Toolkit plugin |
+| JLCPCB | `production/jlcpcb/CANtina_1_0_bom.csv`, `CANtina_1_0_positions.csv` | Assembly BOM (LCSC numbers) and placement file, with parts turned to match JLCPCB's library. Upload these, not `placement/`, to JLCPCB |
+| Any other | `production/gerbers/CANtina-gerbers.zip` | Gerbers (Protel extensions; the inner layers are `GND.g1` and `PWR.g2`), drills, the job file and an IPC-D-356 netlist |
+| Any other | `production/bom/CANtina-bom-assembly.csv`, `production/placement/CANtina-pos.csv` | BOM and placement for the 140 parts the assembler fits |
+
+`production/bom/CANtina-bom.csv` is the full purchasing BOM, with the hand-fitted parts and mounting holes.
+`production/misc/` (the STEP model, without the jacks, and the DRC report) stays local.
+
+**Order settings:** 90 x 80 mm, 4 layers, 1.6 mm, ENIG, blue solder mask, white silkscreen, tented vias, assembly
+on the top only. No filled or capped vias. Tell the assembler that parts overhang the edges, with the BM83 10 mm
+past the top, so the rails must allow for them.
+
+**JLCPCB has no stock (2026-12-26)** of the BM83SM1-00TB or the PCM5102APWR, and 1 of the SMAJ6.0A-13-F. Order
+those in ahead, or supply them. JLCPCB does stock two substitutes: PCM5100APWR (C131154) for U6 and Vishay's
+SMAJ6.0A-E3/61 (C553972) for D3.
+
+**Check in the placement preview:** pin 1 on U1-U11 and X1, the bands on D1-D3 and D8's polarity, and the
+position of J2-J5, U4 and U9.
+
+**Fitted by hand:** the WAGO (J1), the JST-XHs (J6, J7, J9), the jumper headers (J8, J10) and their shunts (SH1,
+SH2).
+
+Regenerate everything after any board or KDL change, with KiCad 10 and both fabs' plugins installed:
+
+```sh
+python3 scripts/pcb/export_production.py
+```
+
+It reads the saved board and never changes it. It stops if DRC finds an error or an unrouted pad, if a zip lacks
+a layer or a drill file, if an assembled part has no part number, or if the BOMs and placement files don't all
+list the same parts. It also turns U6 for JLCPCB, because the Fabrication Toolkit's TSSOP rule misses U6's
+footprint name. PCBWay's file is packaged by the plugin's own code, without its upload.
 
 ## Voltages that matter
 

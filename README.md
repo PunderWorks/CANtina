@@ -18,8 +18,8 @@ is controlled over UART or CAN bus.
 
 CANtina only mixes. It doesn't store or trigger sounds.
 
-Status: the v1.0 board is designed, simulated and routed, but not ordered or built, so the pictures above
-are renders. The requirements, decisions and results are in [PCB/README.md](PCB/README.md). There is no firmware yet.
+Status: the v1.0 board is designed, simulated and routed, and its production files are ready. It hasn't been
+ordered or built, so the pictures above are renders. The requirements, decisions and results are in [PCB/README.md](PCB/README.md). There is no firmware yet.
 
 ## License
 
